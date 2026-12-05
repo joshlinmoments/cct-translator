@@ -26,6 +26,8 @@
       --r-sm: 8px; --r-md: 14px; --r-lg: 20px; --r-pill: 999px;
       --sans:  'Plus Jakarta Sans', -apple-system, 'Helvetica Neue', sans-serif;
       --serif: 'Hiragino Mincho ProN', 'Songti SC', 'Noto Serif TC', Georgia, serif;
+      /* Real CJK font, pinned first so Chinese never falls back to a broken font (esp. at bold weights) */
+      --cjk:   'PingFang TC', 'PingFang SC', 'Heiti TC', 'Microsoft JhengHei', 'Noto Sans TC', 'Noto Sans CJK TC', sans-serif;
       --content-font: 16px;
       /* Per-column widths (grid fr ratios) — adjustable by dragging header dividers */
       --col-source: 1fr;
@@ -619,7 +621,7 @@
     body.browse-mode .cell-source .cell-text,
     body.browse-mode .cell-source .source-text {
       color: rgba(245,242,236,0.72); padding: 0; cursor: default;
-      font-family: var(--sans); letter-spacing: 0.5px; line-height: 1.7;
+      font-family: var(--cjk); letter-spacing: 0.5px; line-height: 1.7;
       font-size: var(--font-source);
     }
     body.browse-mode .row-num { color: rgba(255,255,255,0.22); }
@@ -637,12 +639,13 @@
 
     /* ── 冠頂 / 仙佛 meta bar ── */
     .meta-bar {
-      display: flex; gap: 16px; align-items: flex-end;
+      display: flex; gap: 14px; align-items: flex-end;
       padding: 10px 24px 12px; background: var(--hdr-bg);
       border-bottom: 1px solid var(--border);
     }
-    .meta-field { display: flex; flex-direction: column; gap: 3px; }
-    .title-field { flex: 2; }
+    .meta-field { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+    .title-field { flex: 1.5; }
+    .titleen-field { flex: 1.5; }
     .deity-field { flex: 1; }
     .meta-field label {
       font-size: 9px; text-transform: uppercase; letter-spacing: 0.5px;
@@ -650,31 +653,37 @@
     }
     .meta-field input {
       border: 1px solid var(--border); border-radius: var(--r-sm);
-      padding: 6px 10px; font-size: 15px; font-family: var(--serif);
+      padding: 6px 10px; font-size: 15px; font-family: var(--cjk);
       color: var(--text-1); background: var(--panel); width: 100%;
     }
-    .meta-field input::placeholder { color: var(--text-3); font-size: 13px; }
+    .titleen-field input { font-family: var(--sans); }
+    .meta-field input::placeholder { color: var(--text-3); font-size: 13px; font-family: var(--sans); }
     .title-field input { font-weight: 600; }
 
-    /* Dark browse stage: show meta as centered title + speaker, read-only look */
+    /* Dark browse stage: a compact, small centered header (title / EN / speaker) */
     body.browse-mode .meta-bar {
-      flex-direction: column; align-items: center; gap: 4px;
-      background: #0b0b0d; border-bottom: none; padding: 26px 6vw 2px;
+      flex-direction: column; align-items: center; gap: 1px;
+      background: #0b0b0d; border-bottom: none; padding: 16px 6vw 4px;
     }
     body.browse-mode .meta-field { align-items: center; width: 100%; }
     body.browse-mode .meta-field label { display: none; }
     body.browse-mode .meta-field input {
-      border: none; background: transparent; text-align: center; padding: 2px 0;
+      border: none; background: transparent; text-align: center; padding: 1px 0;
     }
     body.browse-mode .title-field input {
-      color: #ffffff; font-weight: 700; font-family: var(--sans);
-      font-size: calc(var(--font-en) * 1.7); line-height: 1.2;
+      color: #ffffff; font-weight: 700; font-family: var(--cjk);
+      font-size: calc(var(--font-en) * 0.95); line-height: 1.25;
+    }
+    body.browse-mode .titleen-field input {
+      color: rgba(245,242,236,0.6); font-weight: 500; font-family: var(--sans);
+      font-size: calc(var(--font-en) * 0.7); letter-spacing: 0.3px;
     }
     body.browse-mode .deity-field input {
-      color: #E6AE48; letter-spacing: 1px; font-family: var(--sans);
-      font-size: calc(var(--font-en) * 0.95);
+      color: #E6AE48; letter-spacing: 1px; font-family: var(--cjk);
+      font-size: calc(var(--font-en) * 0.72);
     }
-    /* Hide the whole bar on the stage when nothing is set */
+    /* On the stage, hide any empty field and the whole bar when all empty */
+    body.browse-mode .meta-field.field-empty { display: none; }
     body.browse-mode .meta-bar.meta-empty { display: none; }
 
     button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
@@ -717,12 +726,16 @@
 
 <div class="meta-bar" id="meta-bar">
   <div class="meta-field title-field">
-    <label>冠頂 · Title</label>
-    <input type="text" id="meta-title" maxlength="120" placeholder="本篇主標題（冠頂）…" oninput="onMetaInput()">
+    <label>冠頂 · 主標題</label>
+    <input type="text" id="meta-title" maxlength="120" placeholder="本篇主標題（冠頂）…">
+  </div>
+  <div class="meta-field titleen-field">
+    <label>Title · EN（自動翻譯）</label>
+    <input type="text" id="meta-title-en" maxlength="200" placeholder="自動翻譯，可手動修改…">
   </div>
   <div class="meta-field deity-field">
     <label>仙佛 · Spoken by</label>
-    <input type="text" id="meta-deity" maxlength="80" placeholder="哪尊仙佛所說…" oninput="onMetaInput()">
+    <input type="text" id="meta-deity" maxlength="80" placeholder="哪尊仙佛所說…">
   </div>
 </div>
 
@@ -889,10 +902,11 @@
   let rows = [];        // [{ id, displayNum, source, baihuan, en, status }]
   let displayCounter = 1; // sequential row number shown in UI
 
-  // ── Document meta (shared via Firebase /meta): 冠頂 title + 仙佛 speaker ──
-  let meta = { title: '', deity: '' };
+  // ── Document meta (shared via Firebase /meta): 冠頂 title (+EN) + 仙佛 speaker ──
+  let meta = { title: '', titleEn: '', deity: '' };
   let fbMetaSource = null;
   let metaWriteTimer = null;
+  let titleTxTimer = null, titleTxAbort = null, lastTxTitle = '';
 
   // ── Column visibility ──
   const colVis = { source: true, zh: true, en: true };
@@ -943,6 +957,7 @@
     document.getElementById('provider-select').value = provider;
     document.getElementById('model-select').value    = model;
     updateProviderLabels(provider);
+    initMetaInputs();
     initFirebase();
     loadSharedConfig();
 
@@ -1508,7 +1523,7 @@
     rows = []; displayCounter = 1;
     document.getElementById('rows-scroll').innerHTML = '';
     document.getElementById('char-count').textContent = '';
-    meta = { title: '', deity: '' }; applyMeta();
+    meta = { title: '', titleEn: '', deity: '' }; lastTxTitle = ''; applyMeta();
     if (firebaseUrl && apiKey) {
       fetch(`${firebaseUrl}/rows.json`, { method: 'DELETE' }).catch(() => {});
       fetch(`${firebaseUrl}/meta.json`, { method: 'DELETE' }).catch(() => {});
@@ -1546,7 +1561,9 @@
 <style>
   @page { size: A4; margin: 2.2cm 2.4cm; }
   body { font-family: "Helvetica Neue", Arial, "PingFang TC", "Microsoft JhengHei", sans-serif; color: #1a1a1a; }
-  .doc-title { font-size: 22pt; font-weight: 700; margin: 0 0 2pt; }
+  .doc-title { font-size: 22pt; font-weight: 700; margin: 0 0 2pt;
+               font-family: "PingFang TC", "Microsoft JhengHei", "Heiti TC", sans-serif; }
+  .doc-title-en { font-size: 15pt; font-weight: 600; color: #555; margin: 0 0 2pt; }
   .doc-sub { font-size: 11pt; color: #888; margin: 0 0 22pt; }
   .seg { margin: 0 0 20pt; }
   p.en { font-size: 18pt; font-weight: 600; line-height: 1.35; margin: 0 0 4pt; }
@@ -1556,6 +1573,7 @@
 </head>
 <body>
 <p class="doc-title">${escHtml((meta.title || '').trim() || '法會即時翻譯 · Tao Seminar')}</p>
+${(meta.titleEn || '').trim() ? `<p class="doc-title-en">${escHtml(meta.titleEn.trim())}</p>` : ''}
 <p class="doc-sub">${escHtml([(meta.deity || '').trim(), dateStr].filter(Boolean).join('　·　'))}</p>
 ${body}
 </body>
@@ -1586,10 +1604,11 @@ ${body}
       try {
         const { data } = JSON.parse(e.data);
         if (data && typeof data === 'object') {
-          if ('title' in data) meta.title = data.title || '';
-          if ('deity' in data) meta.deity = data.deity || '';
+          if ('title' in data)   meta.title   = data.title || '';
+          if ('titleEn' in data) meta.titleEn = data.titleEn || '';
+          if ('deity' in data)   meta.deity   = data.deity || '';
         } else if (data === null) {
-          meta.title = ''; meta.deity = '';
+          meta.title = ''; meta.titleEn = ''; meta.deity = '';
         }
         applyMeta();
       } catch (_) {}
@@ -2000,35 +2019,81 @@ ${body}
     }).catch(() => {});
   }
 
-  // ── Document meta: 冠頂 (title) + 仙佛 (speaker), shared via Firebase /meta ──
-  function onMetaInput() {
-    meta.title = document.getElementById('meta-title').value;
-    meta.deity = document.getElementById('meta-deity').value;
+  // ── Document meta: 冠頂 (title + EN) + 仙佛 (speaker), shared via Firebase /meta ──
+  const META_IDS = { 'meta-title': 'title', 'meta-title-en': 'titleEn', 'meta-deity': 'deity' };
+
+  // Wire inputs so IME composition never writes intermediate (注音) text
+  function initMetaInputs() {
+    Object.keys(META_IDS).forEach(id => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.addEventListener('compositionstart', () => { el._composing = true; });
+      el.addEventListener('compositionend', () => { el._composing = false; handleMetaInput(id); });
+      el.addEventListener('input', () => { if (!el._composing) handleMetaInput(id); });
+    });
+  }
+  function handleMetaInput(id) {
+    readMetaInputs();
     updateMetaVisibility();
     clearTimeout(metaWriteTimer);
     metaWriteTimer = setTimeout(writeMetaToFirebase, 400);
+    // Editing the Chinese 冠頂 → auto-translate to English (debounced)
+    if (id === 'meta-title') {
+      clearTimeout(titleTxTimer);
+      titleTxTimer = setTimeout(translateTitleToEnglish, 900);
+    }
+  }
+  function readMetaInputs() {
+    meta.title   = document.getElementById('meta-title').value;
+    meta.titleEn = document.getElementById('meta-title-en').value;
+    meta.deity   = document.getElementById('meta-deity').value;
   }
   function writeMetaToFirebase() {
     if (!firebaseUrl) return;
     fetch(`${firebaseUrl}/meta.json`, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ title: meta.title || '', deity: meta.deity || '' })
+      body: JSON.stringify({ title: meta.title || '', titleEn: meta.titleEn || '', deity: meta.deity || '' })
     }).catch(() => {});
   }
   function applyMeta() {
-    const t = document.getElementById('meta-title');
-    const d = document.getElementById('meta-deity');
-    if (!t || !d) return;
-    // Don't overwrite a field the local user is actively typing in
-    if (document.activeElement !== t) t.value = meta.title || '';
-    if (document.activeElement !== d) d.value = meta.deity || '';
+    Object.entries(META_IDS).forEach(([id, key]) => {
+      const el = document.getElementById(id);
+      // Don't overwrite a field the local user is actively typing in
+      if (el && document.activeElement !== el && !el._composing) el.value = meta[key] || '';
+    });
     updateMetaVisibility();
   }
   function updateMetaVisibility() {
-    const empty = !((meta.title || '').trim() || (meta.deity || '').trim());
+    let anyShown = false;
+    Object.entries(META_IDS).forEach(([id, key]) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      const empty = !((meta[key] || '').trim());
+      const field = el.closest('.meta-field');
+      if (field) field.classList.toggle('field-empty', empty);
+      if (!empty) anyShown = true;
+    });
     const bar = document.getElementById('meta-bar');
-    if (bar) bar.classList.toggle('meta-empty', empty);
+    if (bar) bar.classList.toggle('meta-empty', !anyShown);
+  }
+  // Translate the 冠頂 to English via the active provider, sync + display
+  async function translateTitleToEnglish() {
+    const zh = (meta.title || '').trim();
+    if (!zh || !apiKey) return;
+    if (zh === lastTxTitle) return;      // already translated this exact title
+    lastTxTitle = zh;
+    if (titleTxAbort) titleTxAbort.abort();
+    titleTxAbort = new AbortController();
+    try {
+      await streamEnglishOnly(zh, titleTxAbort.signal, () => {}, finalText => {
+        meta.titleEn = (finalText || '').trim();
+        const te = document.getElementById('meta-title-en');
+        if (te && document.activeElement !== te) te.value = meta.titleEn;
+        updateMetaVisibility();
+        writeMetaToFirebase();
+      });
+    } catch (e) { lastTxTitle = ''; }     // allow retry on failure
   }
 
   document.getElementById('settings-overlay').addEventListener('click', e => {
