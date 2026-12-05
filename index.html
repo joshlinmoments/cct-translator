@@ -443,6 +443,15 @@
     }
     .new-session-btn:hover { color: var(--dot-error); border-color: var(--dot-error); }
 
+    .download-btn {
+      background: transparent; border: 1px solid var(--border);
+      color: var(--text-3); padding: 3px 10px; margin-left: 6px;
+      border-radius: var(--r-pill); cursor: pointer;
+      font-size: 10px; font-family: var(--sans); font-weight: 600;
+      transition: all 0.18s; text-transform: uppercase; letter-spacing: 0.3px;
+    }
+    .download-btn:hover { color: #1C7C74; border-color: #1C7C74; }
+
     .spacer { flex: 1; }
 
     /* ── Font size control ── */
@@ -623,6 +632,8 @@
     body.browse-mode .font-size-ctrl { border-left-color: rgba(255,255,255,0.12); }
     body.browse-mode .new-session-btn { color: rgba(245,242,236,0.55); border-color: rgba(255,255,255,0.16); }
     body.browse-mode .new-session-btn:hover { color: var(--dot-error); border-color: var(--dot-error); }
+    body.browse-mode .download-btn { color: rgba(245,242,236,0.72); border-color: rgba(255,255,255,0.24); }
+    body.browse-mode .download-btn:hover { color: #6FD3C8; border-color: #6FD3C8; }
 
     button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
       outline: 2px solid var(--accent-w); outline-offset: 2px;
@@ -710,6 +721,7 @@
   <div class="dot" id="status-dot"></div>
   <span id="status-text">Set your API key to begin</span>
   <button class="new-session-btn" onclick="confirmNewSession()">New Session</button>
+  <button class="download-btn" onclick="downloadWord()" title="下載 Word · 英文配經典原文">⤓ Word</button>
   <div class="col-chips">
     <button class="chip active" id="chip-source" onclick="toggleColumn('source')">Source</button>
     <button class="chip active" id="chip-zh"     onclick="toggleColumn('zh')">Chinese</button>
@@ -1434,6 +1446,64 @@
     if (firebaseUrl && apiKey) fetch(`${firebaseUrl}/rows.json`, { method: 'DELETE' }).catch(() => {});
     if (currentMode === 'edit') addRow();
     setStatus('ready', 'New session started');
+  }
+
+  // ── Download as Word (.doc) — reading-mode layout: English + classical source ──
+  function downloadWord() {
+    // Collect rows that actually have both English and a source line.
+    const segs = rows.filter(r => (r.source || '').trim() && (r.en || '').trim());
+    if (!segs.length) {
+      alert('目前沒有可下載的內容 · Nothing to download yet');
+      return;
+    }
+
+    const now = new Date();
+    const pad = n => String(n).padStart(2, '0');
+    const dateStr = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+
+    const body = segs.map(r => {
+      const enCls = r.bold ? 'en bold' : 'en';
+      return `<div class="seg">
+        <p class="${enCls}">${escHtml(r.en.trim())}</p>
+        <p class="src">${escHtml(r.source.trim())}</p>
+      </div>`;
+    }).join('\n');
+
+    const html = `﻿<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40">
+<head>
+<meta charset="utf-8">
+<title>Tao Seminar ${dateStr}</title>
+<!--[if gte mso 9]><xml><w:WordDocument><w:View>Print</w:View><w:Zoom>100</w:Zoom></w:WordDocument></xml><![endif]-->
+<style>
+  @page { size: A4; margin: 2.2cm 2.4cm; }
+  body { font-family: "Helvetica Neue", Arial, "PingFang TC", "Microsoft JhengHei", sans-serif; color: #1a1a1a; }
+  .doc-title { font-size: 22pt; font-weight: 700; margin: 0 0 2pt; }
+  .doc-sub { font-size: 11pt; color: #888; margin: 0 0 22pt; }
+  .seg { margin: 0 0 20pt; }
+  p.en { font-size: 18pt; font-weight: 600; line-height: 1.35; margin: 0 0 4pt; }
+  p.en.bold { color: #B8832B; font-weight: 700; }
+  p.src { font-size: 12.5pt; color: #777; line-height: 1.7;
+          font-family: "PingFang TC", "Microsoft JhengHei", "Heiti TC", sans-serif;
+          letter-spacing: 0.5px; margin: 0; }
+</style>
+</head>
+<body>
+<p class="doc-title">法會即時翻譯 · Tao Seminar</p>
+<p class="doc-sub">${dateStr}</p>
+${body}
+</body>
+</html>`;
+
+    const blob = new Blob([html], { type: 'application/msword;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `Tao-Seminar-${dateStr}.doc`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
+    setStatus('ready', `已下載 ${segs.length} 段 · Downloaded ${segs.length} segments`);
   }
 
   // ── Firebase sync (Browse + collaborative Edit) ──
