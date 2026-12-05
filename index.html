@@ -674,50 +674,58 @@
     /* Edit mode shows inputs; the read-only display spans are hidden */
     .meta-display { display: none; }
 
-    /* Dark browse stage: compact two-column header — 中文 left, English right.
+    /* Dark browse stage: chapter title pinned to the TOP-LEFT (中英文), over the stars.
        Rendered from text spans (they wrap); the inputs are hidden here. */
     body.browse-mode .meta-bar {
-      display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr);
-      max-width: 860px; margin: 0 auto; column-gap: 0; row-gap: 4px;
-      align-items: baseline;
-      background: transparent; border-bottom: none; padding: 16px 5vw 8px;
+      position: fixed; top: 20px; left: 28px; z-index: 6;
+      display: flex; flex-direction: column; align-items: flex-start; gap: 0;
+      max-width: 40vw; padding: 0; margin: 0; background: transparent; border: none;
+      pointer-events: none; text-shadow: 0 1px 10px rgba(0,0,0,0.75);
     }
-    body.browse-mode .title-field   { grid-column: 1; grid-row: 1; }
-    body.browse-mode .titleen-field { grid-column: 2; grid-row: 1; }
-    body.browse-mode .deity-field   { grid-column: 1; grid-row: 2; }
-    body.browse-mode .deityen-field { grid-column: 2; grid-row: 2; }
-    body.browse-mode .meta-field { min-width: 0; }
+    /* let the field wrappers dissolve so the spans stack directly */
+    body.browse-mode .meta-field { display: contents; }
     body.browse-mode .meta-field label,
     body.browse-mode .meta-field input { display: none; }
-    body.browse-mode .meta-display { display: block; }
+    body.browse-mode .meta-display { display: block; text-align: left; }
     body.browse-mode .meta-display:empty { display: none; }
-    /* left column = Chinese, right-aligned to the centre divider */
-    body.browse-mode #disp-title, body.browse-mode #disp-deity {
-      text-align: right; padding-right: 22px;
-    }
-    /* right column = English, left-aligned, with the divider line */
-    body.browse-mode #disp-title-en, body.browse-mode #disp-deity-en {
-      text-align: left; padding-left: 22px;
-      border-left: 1px solid rgba(255,255,255,0.16);
-    }
     body.browse-mode #disp-title {
       color: #ffffff; font-weight: 700; font-family: var(--cjk);
-      font-size: calc(var(--font-en) * 0.95); line-height: 1.25;
+      font-size: calc(var(--font-en) * 0.92); line-height: 1.2;
     }
     body.browse-mode #disp-title-en {
-      color: #ffffff; font-weight: 600; font-family: var(--sans);
-      font-size: calc(var(--font-en) * 0.8); line-height: 1.3;
+      color: rgba(255,255,255,0.9); font-weight: 600; font-family: var(--sans);
+      font-size: calc(var(--font-en) * 0.64); line-height: 1.25;
     }
     body.browse-mode #disp-deity {
       color: #E6AE48; letter-spacing: 0.5px; font-family: var(--cjk);
-      font-size: calc(var(--font-en) * 0.72);
+      font-size: calc(var(--font-en) * 0.6); margin-top: 7px; line-height: 1.2;
     }
     body.browse-mode #disp-deity-en {
-      color: #E6AE48; letter-spacing: 0.5px; font-family: var(--sans);
-      font-size: calc(var(--font-en) * 0.66); line-height: 1.3;
+      color: rgba(230,174,72,0.9); letter-spacing: 0.3px; font-family: var(--sans);
+      font-size: calc(var(--font-en) * 0.54); line-height: 1.25;
     }
     /* Hide the whole bar on the stage only when everything is empty */
     body.browse-mode .meta-bar.meta-empty { display: none; }
+
+    /* ── Floating controls (bottom-right): pencil = mode, gear = settings ── */
+    .fab-group {
+      position: fixed; right: 20px; bottom: 54px; z-index: 50;
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .fab {
+      width: 46px; height: 46px; border-radius: 50%;
+      display: grid; place-items: center; cursor: pointer;
+      border: 1px solid var(--border); background: var(--panel);
+      color: var(--text-2); box-shadow: var(--shadow); transition: all 0.18s;
+    }
+    .fab:hover { color: var(--text-1); border-color: rgba(40,30,20,0.22); transform: translateY(-1px); }
+    .fab.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    body.browse-mode .fab {
+      background: rgba(255,255,255,0.08); border-color: rgba(255,255,255,0.18);
+      color: rgba(245,242,236,0.85); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px);
+    }
+    body.browse-mode .fab:hover { background: rgba(255,255,255,0.16); color: #fff; }
+    body.browse-mode .fab.active { background: #f5f2ec; color: #141416; border-color: #f5f2ec; }
 
     button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
       outline: 2px solid var(--accent-w); outline-offset: 2px;
@@ -729,33 +737,7 @@
 </head>
 <body>
 
-<header>
-  <div class="header-inner">
-    <div class="header-left">
-      <div class="logo-mark" style="font-family:Georgia,serif;font-size:19px;color:var(--panel);font-weight:400;line-height:1;">文</div>
-      <div class="header-titles">
-        <div class="title">Tao Seminar Real-Time Translator</div>
-        <div class="subtitle">Classical Chinese AI Translation</div>
-      </div>
-    </div>
-    <div class="header-right">
-      <div class="mode-toggle">
-        <button class="mode-btn active" id="btn-browse" onclick="setMode('browse')">
-          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-          Browse
-        </button>
-        <button class="mode-btn" id="btn-edit" onclick="setMode('edit')">
-          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/></svg>
-          Edit
-        </button>
-      </div>
-      <button class="settings-btn" onclick="openSettings()">
-        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-        Settings
-      </button>
-    </div>
-  </div>
-</header>
+<!-- Header removed; mode + settings live in the bottom-right floating controls. -->
 
 <div class="meta-bar" id="meta-bar">
   <div class="meta-field title-field">
@@ -841,6 +823,16 @@
     <input type="range" id="font-size-slider" min="13" max="26" value="16" step="1">
     <span class="fs-label-lg">A</span>
   </div>
+</div>
+
+<!-- Floating controls: pencil = Edit/Browse toggle, gear = Settings -->
+<div class="fab-group">
+  <button class="fab" id="fab-mode" onclick="toggleMode()" aria-label="Edit / Browse" title="編輯 / 檢視">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/></svg>
+  </button>
+  <button class="fab" id="fab-settings" onclick="openSettings()" aria-label="Settings" title="設定">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+  </button>
 </div>
 
 <!-- Settings Modal -->
@@ -1034,17 +1026,19 @@
   }
 
   // ── Mode ──
+  function toggleMode() { setMode(currentMode === 'edit' ? 'browse' : 'edit'); }
+
   function setMode(mode) {
     // Gate the switch INTO edit mode behind the password
     if (mode === 'edit' && !tryUnlockEdit()) return;
     currentMode = mode;
-    document.getElementById('btn-browse').classList.toggle('active', mode === 'browse');
-    document.getElementById('btn-edit').classList.toggle('active', mode === 'edit');
     document.body.classList.toggle('browse-mode', mode === 'browse');
     document.body.classList.toggle('edit-mode', mode === 'edit');
+    const fab = document.getElementById('fab-mode');
+    if (fab) fab.classList.toggle('active', mode === 'edit');
 
-    // Meta fields are editable only in Edit mode (Browse shows them as a title)
-    ['meta-title', 'meta-deity'].forEach(idn => {
+    // Meta fields are editable only in Edit mode (Browse shows them as the title)
+    ['meta-title', 'meta-title-en', 'meta-deity', 'meta-deity-en'].forEach(idn => {
       const el = document.getElementById(idn);
       if (el) el.readOnly = (mode === 'browse');
     });
@@ -1052,6 +1046,7 @@
 
     if (mode === 'edit') {
       rows.forEach(row => { if (row.status !== 'active') attachRowCtrl(row.id); });
+      maybeTranslateMissingMeta();   // fill any missing English title/speaker now
     } else {
       document.querySelectorAll('.row-ctrl').forEach(c => c.remove());
     }
@@ -2124,16 +2119,18 @@ ${body}
       if (el && document.activeElement !== el && !el._composing) el.value = meta[key] || '';
     });
     updateMetaVisibility();
-    // When the editor is in Edit mode, auto-fill any missing English (title / speaker)
-    if (currentMode === 'edit' && apiKey) {
-      Object.entries(META_TX).forEach(([srcKey, cfg]) => {
-        if ((meta[srcKey] || '').trim() && !(meta[cfg.dst] || '').trim()) {
-          const st = metaTxState[cfg.dst];
-          clearTimeout(st.timer);
-          st.timer = setTimeout(() => autoTranslateMeta(srcKey), 300);
-        }
-      });
-    }
+    if (currentMode === 'edit') maybeTranslateMissingMeta();
+  }
+  // In Edit mode, auto-fill any Chinese field that has no English yet (冠頂 / 仙佛)
+  function maybeTranslateMissingMeta() {
+    if (!apiKey) return;
+    Object.entries(META_TX).forEach(([srcKey, cfg]) => {
+      if ((meta[srcKey] || '').trim() && !(meta[cfg.dst] || '').trim()) {
+        const st = metaTxState[cfg.dst];
+        clearTimeout(st.timer);
+        st.timer = setTimeout(() => autoTranslateMeta(srcKey), 250);
+      }
+    });
   }
   function updateMetaVisibility() {
     let anyShown = false;
