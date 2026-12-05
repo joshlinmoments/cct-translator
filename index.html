@@ -556,6 +556,58 @@
     /* browse mode: prevent new row editing */
     body.browse-mode .tr-row.active { display: none; }
 
+    /* ── Browse mode: dark "subtitle-stream" stage (audience view) ── */
+    /* English = large white focus; classical source = small dim line below; */
+    /* Modern Chinese hidden here. New rows append at the bottom & auto-scroll. */
+    body.browse-mode { background: #0b0b0d; }
+    body.browse-mode .main { padding: 0; background: #0b0b0d; }
+    body.browse-mode .table-wrap { background: #0b0b0d; border: none; box-shadow: none; border-radius: 0; }
+    body.browse-mode .table-hdr { display: none; }
+    body.browse-mode .rows-scroll { scrollbar-color: rgba(255,255,255,0.14) transparent; }
+    body.browse-mode .rows-scroll::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.14); }
+
+    /* Dark header + status bar to match the stage */
+    body.browse-mode header { background: #141416; border-bottom-color: rgba(255,255,255,0.08); box-shadow: none; }
+    body.browse-mode .title { color: #f5f2ec; }
+    body.browse-mode .subtitle { color: rgba(245,242,236,0.4); }
+    body.browse-mode .logo-mark { background: #f5f2ec; color: #141416; }
+    body.browse-mode .mode-toggle { background: rgba(255,255,255,0.06); border-color: rgba(255,255,255,0.12); }
+    body.browse-mode .mode-btn { color: rgba(245,242,236,0.6); }
+    body.browse-mode .mode-btn.active { background: #f5f2ec; color: #141416; }
+    body.browse-mode .settings-btn { color: rgba(245,242,236,0.75); border-color: rgba(255,255,255,0.16); }
+    body.browse-mode .settings-btn:hover { background: rgba(255,255,255,0.08); color: #fff; }
+    body.browse-mode .statusbar { background: #141416; border-top-color: rgba(255,255,255,0.08); color: rgba(245,242,236,0.5); }
+    body.browse-mode .col-chips { display: none; }
+
+    /* Each translated row = one stacked, centered "subtitle" block */
+    body.browse-mode .tr-row {
+      display: flex; flex-direction: column; align-items: center;
+      text-align: center; min-height: unset;
+      padding: 5vh 6vw; gap: 14px;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+    body.browse-mode .tr-row.error { opacity: 0.35; }
+    body.browse-mode .cell { border: none; }
+    body.browse-mode .cell::before { display: none; }
+    body.browse-mode .cell-chinese { display: none !important; }          /* hide Modern Chinese */
+    body.browse-mode .cell-english { display: block !important; order: 1; }
+    body.browse-mode .cell-source  { display: block !important; order: 2; }
+
+    /* English — the main large white type (scales with the footer A slider / A+ A-) */
+    body.browse-mode .cell-english .cell-text {
+      color: #ffffff; padding: 0;
+      font-family: var(--sans); font-weight: 600; line-height: 1.32;
+      font-size: calc(var(--font-en) * 2.6);
+    }
+    /* Classical original — small, dimmed, under the English */
+    body.browse-mode .cell-source .cell-text,
+    body.browse-mode .cell-source .source-text {
+      color: rgba(245,242,236,0.5); padding: 0; cursor: default;
+      font-family: var(--serif); letter-spacing: 1px; line-height: 1.7;
+      font-size: var(--font-source);
+    }
+    body.browse-mode .row-num { color: rgba(255,255,255,0.22); }
+
     button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
       outline: 2px solid var(--accent-w); outline-offset: 2px;
     }
