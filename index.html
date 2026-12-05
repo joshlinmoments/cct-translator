@@ -659,8 +659,8 @@
     .deity-field { flex: 1; }
     .deityen-field { flex: 1.3; }
     .meta-field label {
-      font-size: 9px; text-transform: uppercase; letter-spacing: 0.5px;
-      color: var(--text-3); font-family: var(--sans); font-weight: 700;
+      font-size: 10px; letter-spacing: 0.3px;
+      color: var(--text-3); font-family: var(--cjk); font-weight: 700;
     }
     .meta-field input {
       border: 1px solid var(--border); border-radius: var(--r-sm);
@@ -668,7 +668,7 @@
       color: var(--text-1); background: var(--panel); width: 100%;
     }
     .titleen-field input, .deityen-field input { font-family: var(--sans); }
-    .meta-field input::placeholder { color: var(--text-3); font-size: 13px; font-family: var(--sans); }
+    .meta-field input::placeholder { color: var(--text-3); font-size: 13px; font-family: var(--cjk); }
     .title-field input { font-weight: 600; }
 
     /* Edit mode shows the meta inputs at top; the display spans aren't used now
@@ -688,11 +688,11 @@
       line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 42vw;
     }
     .sb-zh {
-      color: rgba(255,255,255,0.6); font-family: var(--cjk); font-size: 10px;
+      color: #fff; font-family: var(--cjk); font-size: 10px;
       white-space: nowrap; flex-shrink: 0;
     }
     .sb-en-deity { color: #E6AE48; font-weight: 600; font-size: 11px; }
-    .sb-line-deity .sb-zh { color: rgba(230,174,72,0.72); }
+    .sb-line-deity .sb-zh { color: #E6AE48; }
     .sb-en:empty, .sb-zh:empty { display: none; }
 
     /* Gear button inside the status bar (far right) */
@@ -746,8 +746,8 @@
 
 <div class="meta-bar" id="meta-bar">
   <div class="meta-field title-field">
-    <label>冠頂 · 主標題</label>
-    <input type="text" id="meta-title" maxlength="120" placeholder="本篇主標題（冠頂）…">
+    <label>課程名稱 / 冠頂</label>
+    <input type="text" id="meta-title" maxlength="120" placeholder="課程名稱或冠頂…">
     <span class="meta-display" id="disp-title"></span>
   </div>
   <div class="meta-field titleen-field">
@@ -756,8 +756,8 @@
     <span class="meta-display" id="disp-title-en"></span>
   </div>
   <div class="meta-field deity-field">
-    <label>仙佛 · 誰說的</label>
-    <input type="text" id="meta-deity" maxlength="80" placeholder="哪尊仙佛所說…">
+    <label>臨壇仙佛 / 講師</label>
+    <input type="text" id="meta-deity" maxlength="80" placeholder="臨壇仙佛，或講課點傳師／講師…">
     <span class="meta-display" id="disp-deity"></span>
   </div>
   <div class="meta-field deityen-field">
@@ -1309,8 +1309,9 @@
     }
   }
 
-  async function streamEnglishOnly(text, signal, onChunk, onDone) {
-    const sys = 'Translate the following Modern Chinese text into natural, fluent English. Output only the English translation, nothing else.';
+  async function streamEnglishOnly(text, signal, onChunk, onDone, sysExtra) {
+    const sys = 'Translate the following Modern Chinese text into natural, fluent English. Output only the English translation, nothing else.'
+      + (sysExtra ? ' ' + sysExtra : '');
     let res;
 
     if (provider === 'openrouter') {
@@ -1602,37 +1603,44 @@
 
     const body = segs.map(r => {
       const enCls = r.bold ? 'en bold' : 'en';
-      return `<div class="seg">
-        <p class="${enCls}">${escHtml(r.en.trim())}</p>
-        <p class="src">${escHtml(r.source.trim())}</p>
-      </div>`;
-    }).join('\n');
+      return `<div class="seg"><p class="${enCls}">${escHtml(r.en.trim())}</p><p class="src">${escHtml(r.source.trim())}</p></div>`;
+    }).join('');
 
-    const html = `﻿<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40">
-<head>
-<meta charset="utf-8">
-<title>Tao Seminar ${dateStr}</title>
+    const titleEn = (meta.titleEn || '').trim();
+    const titleZh = (meta.title   || '').trim();
+    const deityZh = (meta.deity   || '').trim();
+    const deityEn = (meta.deityEn || '').trim();
+
+    // Title: English first, then Chinese
+    const titleBlock =
+      (titleEn ? `<p class="title-en">${escHtml(titleEn)}</p>` : '') +
+      (titleZh ? `<p class="title-zh">${escHtml(titleZh)}</p>` : '') +
+      (!titleEn && !titleZh ? `<p class="title-en">Tao Seminar</p>` : '');
+
+    const bylineParts = [
+      deityEn ? `<span class="en">${escHtml(deityEn)}</span>` : '',
+      deityZh ? `<span class="zh">${escHtml(deityZh)}</span>` : '',
+      `<span class="en">${dateStr}</span>`
+    ].filter(Boolean).join('<span class="en"> · </span>');
+
+    const html = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><title>Tao Seminar ${dateStr}</title>
 <!--[if gte mso 9]><xml><w:WordDocument><w:View>Print</w:View><w:Zoom>100</w:Zoom></w:WordDocument></xml><![endif]-->
 <style>
   @page { size: A4; margin: 2.2cm 2.4cm; }
-  body { font-family: "Helvetica Neue", Arial, "PingFang TC", "Microsoft JhengHei", sans-serif; color: #1a1a1a; }
-  .doc-title { font-size: 22pt; font-weight: 700; margin: 0 0 2pt;
-               font-family: "PingFang TC", "Microsoft JhengHei", "Heiti TC", sans-serif; }
-  .doc-title-en { font-size: 15pt; font-weight: 600; color: #555; margin: 0 0 2pt; }
-  .doc-sub { font-size: 11pt; color: #888; margin: 0 0 22pt; }
-  .seg { margin: 0 0 20pt; }
-  p.en { font-size: 18pt; font-weight: 600; line-height: 1.35; margin: 0 0 4pt; }
+  body { font-family: "Times New Roman", serif; font-size: 12pt; color: #1a1a1a; }
+  .en  { font-family: "Times New Roman", serif; font-size: 12pt; }
+  .zh  { font-family: "Microsoft JhengHei", "PingFang TC", sans-serif; font-size: 10pt;
+         mso-fareast-font-family: "Microsoft JhengHei"; }
+  .title-en { font-family: "Times New Roman", serif; font-size: 12pt; font-weight: 700; margin: 0 0 1pt; }
+  .title-zh { font-family: "Microsoft JhengHei", "PingFang TC", sans-serif; font-size: 10pt; font-weight: 700;
+              margin: 0 0 2pt; mso-fareast-font-family: "Microsoft JhengHei"; }
+  .byline { font-size: 10pt; color: #777; margin: 0 0 16pt; }
+  .seg { margin: 0 0 12pt; }
+  p.en { font-weight: normal; line-height: 1.4; margin: 0 0 2pt; }
   p.en.bold { color: #B8832B; font-weight: 700; }
-  p.src { font-size: 13pt; color: #777; line-height: 1.6; margin: 0; }
-</style>
-</head>
-<body>
-<p class="doc-title">${escHtml((meta.title || '').trim() || '法會即時翻譯 · Tao Seminar')}</p>
-${(meta.titleEn || '').trim() ? `<p class="doc-title-en">${escHtml(meta.titleEn.trim())}</p>` : ''}
-<p class="doc-sub">${escHtml([[(meta.deity || '').trim(), (meta.deityEn || '').trim()].filter(Boolean).join(' · '), dateStr].filter(Boolean).join('　·　'))}</p>
-${body}
-</body>
-</html>`;
+  p.src { font-family: "Microsoft JhengHei", "PingFang TC", sans-serif; font-size: 10pt; color: #666;
+          line-height: 1.5; margin: 0; mso-fareast-font-family: "Microsoft JhengHei"; }
+</style></head><body>${titleBlock}<p class="byline">${bylineParts}</p>${body}</body></html>`;
 
     const blob = new Blob([html], { type: 'application/msword;charset=utf-8' });
     const url = URL.createObjectURL(blob);
@@ -2183,6 +2191,10 @@ ${body}
     st.last = zh;
     if (st.abort) st.abort.abort();
     st.abort = new AbortController();
+    // Yi Guan Dao glossary so titles/speakers translate correctly
+    const glossary = 'This is Yi Guan Dao (一貫道) seminar material. Translate the title 點傳師 as "Master" '
+      + '(e.g. 張點傳師 → "Master Zhang"); 前人 as "Grand Master"; 老前人 as "Venerable Grand Master"; '
+      + 'keep it concise, like a title line.';
     try {
       await streamEnglishOnly(zh, st.abort.signal, () => {}, finalText => {
         meta[cfg.dst] = (finalText || '').trim();
@@ -2190,7 +2202,7 @@ ${body}
         if (el && document.activeElement !== el) el.value = meta[cfg.dst];
         updateMetaVisibility();
         writeMetaToFirebase();
-      });
+      }, glossary);
     } catch (e) { st.last = ''; }        // allow retry on failure
   }
 
