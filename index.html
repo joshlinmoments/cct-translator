@@ -806,6 +806,7 @@
     document.getElementById('model-select').value    = model;
     updateProviderLabels(provider);
     initFirebase();
+    loadSharedConfig();
 
     if (apiKey) {
       setStatus('ready', 'Ready — switch to Edit to begin');
@@ -825,8 +826,24 @@
     initColResizers();
   };
 
+  // ── Edit password gate ──
+  // Anyone may Browse; entering Edit mode requires the password "TAO" (case-insensitive).
+  // Once entered correctly, this device stays unlocked.
+  function isEditUnlocked() { return localStorage.getItem('cct_edit_unlock') === '1'; }
+
+  function tryUnlockEdit() {
+    if (isEditUnlocked()) return true;
+    const pw = prompt('請輸入編輯密碼 · Enter edit password：');
+    if (pw === null) return false;                 // cancelled
+    if (!/^\s*tao\s*$/i.test(pw)) { alert('密碼錯誤 · Wrong password'); return false; }
+    localStorage.setItem('cct_edit_unlock', '1');
+    return true;
+  }
+
   // ── Mode ──
   function setMode(mode) {
+    // Gate the switch INTO edit mode behind the password
+    if (mode === 'edit' && !tryUnlockEdit()) return;
     currentMode = mode;
     document.getElementById('btn-browse').classList.toggle('active', mode === 'browse');
     document.getElementById('btn-edit').classList.toggle('active', mode === 'edit');
@@ -1708,8 +1725,56 @@
       localStorage.setItem('cct_firebase', firebaseUrl);
       initFirebase();
     }
+    // Mark this device as an explicit setup, and publish the shared key so that
+    // anyone opening the site can edit directly without any setup of their own.
+    if (apiKey) {
+      localStorage.setItem('cct_own_key', '1');
+      publishSharedConfig();
+    }
     closeSettings();
     setStatus('ready', 'Settings saved');
+  }
+
+  // ── Shared editor setup (so ANY visitor can edit with no setup) ──
+  // The translator key + model are published to Firebase /config by the admin's
+  // Settings save, and every visitor loads them here. A device that saved its own
+  // key (cct_own_key) is left alone; everyone else adopts the shared setup each load,
+  // so rotating the key in Settings propagates to all visitors automatically.
+  // NOTE: /config is world-readable, so the key is effectively public — use a free key.
+  async function loadSharedConfig() {
+    if (!firebaseUrl) return;
+    if (localStorage.getItem('cct_own_key') === '1') return; // this device set up its own
+    try {
+      const res = await fetch(`${firebaseUrl}/config.json`);
+      if (!res.ok) return;
+      const cfg = await res.json();
+      if (!cfg || !cfg.apiKey) return;
+      provider = cfg.provider || provider;
+      model    = cfg.model    || model;
+      style    = cfg.style    || style;
+      apiKey   = cfg.apiKey;
+      localStorage.setItem('cct_provider', provider);
+      localStorage.setItem('cct_model', model);
+      localStorage.setItem('cct_style', style);
+      localStorage.setItem('cct_api_key', apiKey);
+      try {
+        document.getElementById('provider-select').value = provider;
+        renderModelOptions(provider);
+        document.getElementById('model-select').value = model;
+        updateProviderLabels(provider);
+      } catch (e) {}
+      setStatus('ready', 'Ready — switch to Edit to begin');
+    } catch (e) {}
+  }
+
+  // Admin publishes the shared setup to Firebase so all visitors can edit directly.
+  function publishSharedConfig() {
+    if (!firebaseUrl || !apiKey) return;
+    fetch(`${firebaseUrl}/config.json`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ provider, model, style, apiKey })
+    }).catch(() => {});
   }
 
   document.getElementById('settings-overlay').addEventListener('click', e => {
