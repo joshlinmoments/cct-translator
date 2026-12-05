@@ -635,6 +635,48 @@
     body.browse-mode .download-btn { color: rgba(245,242,236,0.72); border-color: rgba(255,255,255,0.24); }
     body.browse-mode .download-btn:hover { color: #6FD3C8; border-color: #6FD3C8; }
 
+    /* ── 冠頂 / 仙佛 meta bar ── */
+    .meta-bar {
+      display: flex; gap: 16px; align-items: flex-end;
+      padding: 10px 24px 12px; background: var(--hdr-bg);
+      border-bottom: 1px solid var(--border);
+    }
+    .meta-field { display: flex; flex-direction: column; gap: 3px; }
+    .title-field { flex: 2; }
+    .deity-field { flex: 1; }
+    .meta-field label {
+      font-size: 9px; text-transform: uppercase; letter-spacing: 0.5px;
+      color: var(--text-3); font-family: var(--sans); font-weight: 700;
+    }
+    .meta-field input {
+      border: 1px solid var(--border); border-radius: var(--r-sm);
+      padding: 6px 10px; font-size: 15px; font-family: var(--serif);
+      color: var(--text-1); background: var(--panel); width: 100%;
+    }
+    .meta-field input::placeholder { color: var(--text-3); font-size: 13px; }
+    .title-field input { font-weight: 600; }
+
+    /* Dark browse stage: show meta as centered title + speaker, read-only look */
+    body.browse-mode .meta-bar {
+      flex-direction: column; align-items: center; gap: 4px;
+      background: #0b0b0d; border-bottom: none; padding: 26px 6vw 2px;
+    }
+    body.browse-mode .meta-field { align-items: center; width: 100%; }
+    body.browse-mode .meta-field label { display: none; }
+    body.browse-mode .meta-field input {
+      border: none; background: transparent; text-align: center; padding: 2px 0;
+    }
+    body.browse-mode .title-field input {
+      color: #ffffff; font-weight: 700; font-family: var(--sans);
+      font-size: calc(var(--font-en) * 1.7); line-height: 1.2;
+    }
+    body.browse-mode .deity-field input {
+      color: #E6AE48; letter-spacing: 1px; font-family: var(--sans);
+      font-size: calc(var(--font-en) * 0.95);
+    }
+    /* Hide the whole bar on the stage when nothing is set */
+    body.browse-mode .meta-bar.meta-empty { display: none; }
+
     button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
       outline: 2px solid var(--accent-w); outline-offset: 2px;
     }
@@ -672,6 +714,17 @@
     </div>
   </div>
 </header>
+
+<div class="meta-bar" id="meta-bar">
+  <div class="meta-field title-field">
+    <label>冠頂 · Title</label>
+    <input type="text" id="meta-title" maxlength="120" placeholder="本篇主標題（冠頂）…" oninput="onMetaInput()">
+  </div>
+  <div class="meta-field deity-field">
+    <label>仙佛 · Spoken by</label>
+    <input type="text" id="meta-deity" maxlength="80" placeholder="哪尊仙佛所說…" oninput="onMetaInput()">
+  </div>
+</div>
 
 <div class="main">
   <div class="table-wrap">
@@ -836,6 +889,11 @@
   let rows = [];        // [{ id, displayNum, source, baihuan, en, status }]
   let displayCounter = 1; // sequential row number shown in UI
 
+  // ── Document meta (shared via Firebase /meta): 冠頂 title + 仙佛 speaker ──
+  let meta = { title: '', deity: '' };
+  let fbMetaSource = null;
+  let metaWriteTimer = null;
+
   // ── Column visibility ──
   const colVis = { source: true, zh: true, en: true };
 
@@ -929,6 +987,13 @@
     document.getElementById('btn-edit').classList.toggle('active', mode === 'edit');
     document.body.classList.toggle('browse-mode', mode === 'browse');
     document.body.classList.toggle('edit-mode', mode === 'edit');
+
+    // Meta fields are editable only in Edit mode (Browse shows them as a title)
+    ['meta-title', 'meta-deity'].forEach(idn => {
+      const el = document.getElementById(idn);
+      if (el) el.readOnly = (mode === 'browse');
+    });
+    updateMetaVisibility();
 
     if (mode === 'edit') {
       rows.forEach(row => { if (row.status !== 'active') attachRowCtrl(row.id); });
@@ -1443,7 +1508,11 @@
     rows = []; displayCounter = 1;
     document.getElementById('rows-scroll').innerHTML = '';
     document.getElementById('char-count').textContent = '';
-    if (firebaseUrl && apiKey) fetch(`${firebaseUrl}/rows.json`, { method: 'DELETE' }).catch(() => {});
+    meta = { title: '', deity: '' }; applyMeta();
+    if (firebaseUrl && apiKey) {
+      fetch(`${firebaseUrl}/rows.json`, { method: 'DELETE' }).catch(() => {});
+      fetch(`${firebaseUrl}/meta.json`, { method: 'DELETE' }).catch(() => {});
+    }
     if (currentMode === 'edit') addRow();
     setStatus('ready', 'New session started');
   }
@@ -1486,8 +1555,8 @@
 </style>
 </head>
 <body>
-<p class="doc-title">法會即時翻譯 · Tao Seminar</p>
-<p class="doc-sub">${dateStr}</p>
+<p class="doc-title">${escHtml((meta.title || '').trim() || '法會即時翻譯 · Tao Seminar')}</p>
+<p class="doc-sub">${escHtml([(meta.deity || '').trim(), dateStr].filter(Boolean).join('　·　'))}</p>
 ${body}
 </body>
 </html>`;
@@ -1508,7 +1577,25 @@ ${body}
   function initFirebase() {
     fbInitialLoadDone = false;
     if (fbSource) { fbSource.close(); fbSource = null; }
+    if (fbMetaSource) { fbMetaSource.close(); fbMetaSource = null; }
     if (!firebaseUrl) return;
+
+    // Live-sync the 冠頂 / 仙佛 meta
+    fbMetaSource = new EventSource(`${firebaseUrl}/meta.json?alt=sse`);
+    const onMetaEvent = e => {
+      try {
+        const { data } = JSON.parse(e.data);
+        if (data && typeof data === 'object') {
+          if ('title' in data) meta.title = data.title || '';
+          if ('deity' in data) meta.deity = data.deity || '';
+        } else if (data === null) {
+          meta.title = ''; meta.deity = '';
+        }
+        applyMeta();
+      } catch (_) {}
+    };
+    fbMetaSource.addEventListener('put', onMetaEvent);
+    fbMetaSource.addEventListener('patch', onMetaEvent);
 
     fbSource = new EventSource(`${firebaseUrl}/rows.json?alt=sse`);
 
@@ -1911,6 +1998,37 @@ ${body}
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ provider, model, style, apiKey })
     }).catch(() => {});
+  }
+
+  // ── Document meta: 冠頂 (title) + 仙佛 (speaker), shared via Firebase /meta ──
+  function onMetaInput() {
+    meta.title = document.getElementById('meta-title').value;
+    meta.deity = document.getElementById('meta-deity').value;
+    updateMetaVisibility();
+    clearTimeout(metaWriteTimer);
+    metaWriteTimer = setTimeout(writeMetaToFirebase, 400);
+  }
+  function writeMetaToFirebase() {
+    if (!firebaseUrl) return;
+    fetch(`${firebaseUrl}/meta.json`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ title: meta.title || '', deity: meta.deity || '' })
+    }).catch(() => {});
+  }
+  function applyMeta() {
+    const t = document.getElementById('meta-title');
+    const d = document.getElementById('meta-deity');
+    if (!t || !d) return;
+    // Don't overwrite a field the local user is actively typing in
+    if (document.activeElement !== t) t.value = meta.title || '';
+    if (document.activeElement !== d) d.value = meta.deity || '';
+    updateMetaVisibility();
+  }
+  function updateMetaVisibility() {
+    const empty = !((meta.title || '').trim() || (meta.deity || '').trim());
+    const bar = document.getElementById('meta-bar');
+    if (bar) bar.classList.toggle('meta-empty', empty);
   }
 
   document.getElementById('settings-overlay').addEventListener('click', e => {
