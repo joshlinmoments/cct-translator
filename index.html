@@ -695,6 +695,23 @@
     .sb-line-deity .sb-zh { color: #E6AE48; }
     .sb-en:empty, .sb-zh:empty { display: none; }
 
+    /* Centered logo + title shown on the Browse stage when there's no content yet */
+    .browse-empty { display: none; }
+    body.browse-mode .browse-empty.show {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      position: absolute; inset: 0; z-index: 1; pointer-events: none; text-align: center; gap: 6px;
+    }
+    .be-logo {
+      width: 88px; height: 88px; border-radius: 22px; margin-bottom: 14px;
+      background: #f5f2ec; color: #141416;
+      display: flex; align-items: center; justify-content: center;
+      font-family: Georgia, "Songti TC", "PingFang TC", serif; font-size: 48px; line-height: 1;
+      box-shadow: 0 10px 44px rgba(0,0,0,0.55);
+    }
+    .be-title-en { color: #fff; font-family: var(--sans); font-size: 30px; font-weight: 800; letter-spacing: -0.5px; line-height: 1.15; }
+    .be-title-en2 { color: #E6AE48; font-family: var(--sans); font-size: 19px; font-weight: 600; letter-spacing: 0.5px; }
+    .be-title-zh { color: rgba(255,255,255,0.62); font-family: var(--cjk); font-size: 15px; letter-spacing: 4px; margin-top: 8px; }
+
     /* Gear button inside the status bar (far right) */
     .sb-gear {
       display: grid; place-items: center; width: 26px; height: 26px; margin-left: 4px;
@@ -808,6 +825,12 @@
       </div>
     </div>
     <div class="rows-scroll" id="rows-scroll"></div>
+  </div>
+  <div class="browse-empty" id="browse-empty">
+    <div class="be-logo">文</div>
+    <div class="be-title-en">Tao Seminar</div>
+    <div class="be-title-en2">Real-Time Translator</div>
+    <div class="be-title-zh">法會即時翻譯</div>
   </div>
 </div>
 
@@ -1061,6 +1084,7 @@
       if (el) el.readOnly = (mode === 'browse');
     });
     updateMetaVisibility();
+    updateEmptyState();
 
     if (mode === 'edit') {
       rows.forEach(row => { if (row.status !== 'active') attachRowCtrl(row.id); });
@@ -1751,7 +1775,15 @@
       appendBrowseRow(row, !stale && !!rd.streaming, stale);
     }
     if (maxDisplay >= displayCounter) displayCounter = maxDisplay + 1;
+    updateEmptyState();
     scrollToBottom(true);
+  }
+
+  // Show the centered logo/title when Browse has no rows (e.g. right after New Session)
+  function updateEmptyState() {
+    const el = document.getElementById('browse-empty');
+    if (!el) return;
+    el.classList.toggle('show', currentMode === 'browse' && rows.length === 0);
   }
 
   function appendBrowseRow(row, streaming, stale = false) {
@@ -1779,6 +1811,7 @@
       </div>`;
     if (row.bold) el.dataset.bold = '1';
     container.appendChild(el);
+    updateEmptyState();
   }
 
   function updateBrowseRow(id, rd, isInitial = false) {
