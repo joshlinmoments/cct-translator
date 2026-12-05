@@ -37,6 +37,9 @@
       --font-en: 16px;
       /* Width of the leftmost per-row control column (edit mode) */
       --col-ctrl: 46px;
+      /* Font-size slider colors (overridden in dark browse mode) */
+      --slider-fill: #1C1B18;
+      --slider-track: rgba(40,30,20,0.14);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -452,17 +455,17 @@
     #font-size-slider {
       -webkit-appearance: none; appearance: none;
       width: 68px; height: 3px;
-      background: rgba(40,30,20,0.14); border-radius: 2px;
+      background: var(--slider-track); border-radius: 2px;
       outline: none; cursor: pointer;
     }
     #font-size-slider::-webkit-slider-thumb {
       -webkit-appearance: none; width: 13px; height: 13px;
-      border-radius: 50%; background: var(--accent); cursor: pointer;
+      border-radius: 50%; background: var(--slider-fill); cursor: pointer;
       border: 2px solid var(--panel); box-shadow: 0 1px 3px rgba(30,20,10,0.20);
     }
     #font-size-slider::-moz-range-thumb {
       width: 13px; height: 13px; border-radius: 50%;
-      background: var(--accent); cursor: pointer; border: 2px solid var(--panel);
+      background: var(--slider-fill); cursor: pointer; border: 2px solid var(--panel);
     }
 
     /* ── Modal ── */
@@ -607,6 +610,15 @@
       font-size: var(--font-source);
     }
     body.browse-mode .row-num { color: rgba(255,255,255,0.22); }
+
+    /* Dark-stage controls: light slider + legible labels */
+    body.browse-mode { --slider-fill: #f5f2ec; --slider-track: rgba(255,255,255,0.20); }
+    body.browse-mode #font-size-slider::-webkit-slider-thumb { border-color: #141416; }
+    body.browse-mode #font-size-slider::-moz-range-thumb { border-color: #141416; }
+    body.browse-mode .fs-label-sm, body.browse-mode .fs-label-lg { color: rgba(245,242,236,0.6); }
+    body.browse-mode .font-size-ctrl { border-left-color: rgba(255,255,255,0.12); }
+    body.browse-mode .new-session-btn { color: rgba(245,242,236,0.55); border-color: rgba(255,255,255,0.16); }
+    body.browse-mode .new-session-btn:hover { color: var(--dot-error); border-color: var(--dot-error); }
 
     button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
       outline: 2px solid var(--accent-w); outline-offset: 2px;
@@ -1847,7 +1859,7 @@
     document.documentElement.style.setProperty('--content-font', size + 'px');
     ['source','zh','en'].forEach(c => document.documentElement.style.setProperty(COLF[c], size + 'px'));
     const pct = ((size - 13) / (26 - 13)) * 100;
-    slider.style.background = `linear-gradient(to right, var(--accent) ${pct}%, rgba(40,30,20,0.14) ${pct}%)`;
+    slider.style.background = `linear-gradient(to right, var(--slider-fill) ${pct}%, var(--slider-track) ${pct}%)`;
   }
   slider.addEventListener('input', function() {
     const size = parseInt(this.value);
