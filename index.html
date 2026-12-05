@@ -574,8 +574,18 @@
     /* English = large white focus; classical source = small dim line below; */
     /* Modern Chinese hidden here. New rows append at the bottom & auto-scroll. */
     body.browse-mode { background: #0b0b0d; }
-    body.browse-mode .main { padding: 0; background: #0b0b0d; }
-    body.browse-mode .table-wrap { background: #0b0b0d; border: none; box-shadow: none; border-radius: 0; }
+    /* Starry-sky backdrop on the dark stage, at 40% opacity over the black base */
+    body.browse-mode::before {
+      content: ''; position: fixed; inset: 0; z-index: 0; pointer-events: none;
+      background: #0b0b0d url('assets/starry-bg.jpg') center center / cover no-repeat;
+      opacity: 0.4;
+    }
+    body.browse-mode .main { padding: 0; background: transparent; position: relative; z-index: 1; }
+    body.browse-mode .table-wrap { background: transparent; border: none; box-shadow: none; border-radius: 0; }
+    /* Keep header / meta / status bar above the fixed backdrop */
+    body.browse-mode header,
+    body.browse-mode .meta-bar,
+    body.browse-mode .statusbar { position: relative; z-index: 1; }
     body.browse-mode .table-hdr { display: none; }
     body.browse-mode .rows-scroll { scrollbar-color: rgba(255,255,255,0.14) transparent; }
     body.browse-mode .rows-scroll::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.14); }
@@ -639,14 +649,15 @@
 
     /* ── 冠頂 / 仙佛 meta bar ── */
     .meta-bar {
-      display: flex; gap: 14px; align-items: flex-end;
+      display: flex; flex-wrap: wrap; gap: 12px 14px; align-items: flex-end;
       padding: 10px 24px 12px; background: var(--hdr-bg);
       border-bottom: 1px solid var(--border);
     }
-    .meta-field { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
-    .title-field { flex: 1.5; }
-    .titleen-field { flex: 1.5; }
+    .meta-field { display: flex; flex-direction: column; gap: 3px; min-width: 150px; }
+    .title-field { flex: 1.3; }
+    .titleen-field { flex: 1.3; }
     .deity-field { flex: 1; }
+    .deityen-field { flex: 1.3; }
     .meta-field label {
       font-size: 9px; text-transform: uppercase; letter-spacing: 0.5px;
       color: var(--text-3); font-family: var(--sans); font-weight: 700;
@@ -656,34 +667,53 @@
       padding: 6px 10px; font-size: 15px; font-family: var(--cjk);
       color: var(--text-1); background: var(--panel); width: 100%;
     }
-    .titleen-field input { font-family: var(--sans); }
+    .titleen-field input, .deityen-field input { font-family: var(--sans); }
     .meta-field input::placeholder { color: var(--text-3); font-size: 13px; font-family: var(--sans); }
     .title-field input { font-weight: 600; }
 
-    /* Dark browse stage: a compact, small centered header (title / EN / speaker) */
+    /* Dark browse stage: compact two-column header — 中文 left, English right */
     body.browse-mode .meta-bar {
-      flex-direction: column; align-items: center; gap: 1px;
-      background: #0b0b0d; border-bottom: none; padding: 16px 6vw 4px;
+      display: grid; grid-template-columns: max-content max-content;
+      grid-auto-rows: auto; justify-content: center; align-items: baseline;
+      column-gap: 0; row-gap: 3px; flex-wrap: nowrap;
+      background: transparent; border-bottom: none; padding: 16px 5vw 8px;
     }
-    body.browse-mode .meta-field { align-items: center; width: 100%; }
+    body.browse-mode .title-field   { grid-column: 1; grid-row: 1; }
+    body.browse-mode .titleen-field { grid-column: 2; grid-row: 1; }
+    body.browse-mode .deity-field   { grid-column: 1; grid-row: 2; }
+    body.browse-mode .deityen-field { grid-column: 2; grid-row: 2; }
+    body.browse-mode .meta-field { width: auto; min-width: 0; }
     body.browse-mode .meta-field label { display: none; }
     body.browse-mode .meta-field input {
-      border: none; background: transparent; text-align: center; padding: 1px 0;
+      border: none; background: transparent; padding: 1px 0; width: auto;
+    }
+    /* left column = Chinese, right-aligned up to the centre divider */
+    body.browse-mode .title-field input,
+    body.browse-mode .deity-field input { text-align: right; padding-right: 22px; }
+    /* right column = English, left-aligned, with the divider line */
+    body.browse-mode .titleen-field input,
+    body.browse-mode .deityen-field input {
+      text-align: left; padding-left: 22px;
+      border-left: 1px solid rgba(255,255,255,0.16);
     }
     body.browse-mode .title-field input {
       color: #ffffff; font-weight: 700; font-family: var(--cjk);
       font-size: calc(var(--font-en) * 0.95); line-height: 1.25;
     }
     body.browse-mode .titleen-field input {
-      color: rgba(245,242,236,0.6); font-weight: 500; font-family: var(--sans);
-      font-size: calc(var(--font-en) * 0.7); letter-spacing: 0.3px;
+      color: #ffffff; font-weight: 600; font-family: var(--sans);
+      font-size: calc(var(--font-en) * 0.8); line-height: 1.3;
     }
     body.browse-mode .deity-field input {
-      color: #E6AE48; letter-spacing: 1px; font-family: var(--cjk);
+      color: #E6AE48; letter-spacing: 0.5px; font-family: var(--cjk);
       font-size: calc(var(--font-en) * 0.72);
     }
-    /* On the stage, hide any empty field and the whole bar when all empty */
-    body.browse-mode .meta-field.field-empty { display: none; }
+    body.browse-mode .deityen-field input {
+      color: #E6AE48; letter-spacing: 0.5px; font-family: var(--sans);
+      font-size: calc(var(--font-en) * 0.66);
+    }
+    /* Hide the whole bar on the stage only when everything is empty.
+       (Keep empty English cells in place so the two columns stay aligned.) */
     body.browse-mode .meta-bar.meta-empty { display: none; }
 
     button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
@@ -734,8 +764,12 @@
     <input type="text" id="meta-title-en" maxlength="200" placeholder="自動翻譯，可手動修改…">
   </div>
   <div class="meta-field deity-field">
-    <label>仙佛 · Spoken by</label>
+    <label>仙佛 · 誰說的</label>
     <input type="text" id="meta-deity" maxlength="80" placeholder="哪尊仙佛所說…">
+  </div>
+  <div class="meta-field deityen-field">
+    <label>Speaker · EN（自動翻譯）</label>
+    <input type="text" id="meta-deity-en" maxlength="160" placeholder="自動翻譯，可手動修改…">
   </div>
 </div>
 
@@ -902,11 +936,10 @@
   let rows = [];        // [{ id, displayNum, source, baihuan, en, status }]
   let displayCounter = 1; // sequential row number shown in UI
 
-  // ── Document meta (shared via Firebase /meta): 冠頂 title (+EN) + 仙佛 speaker ──
-  let meta = { title: '', titleEn: '', deity: '' };
+  // ── Document meta (shared via Firebase /meta): 冠頂 title (+EN) + 仙佛 speaker (+EN) ──
+  let meta = { title: '', titleEn: '', deity: '', deityEn: '' };
   let fbMetaSource = null;
   let metaWriteTimer = null;
-  let titleTxTimer = null, titleTxAbort = null, lastTxTitle = '';
 
   // ── Column visibility ──
   const colVis = { source: true, zh: true, en: true };
@@ -1523,7 +1556,9 @@
     rows = []; displayCounter = 1;
     document.getElementById('rows-scroll').innerHTML = '';
     document.getElementById('char-count').textContent = '';
-    meta = { title: '', titleEn: '', deity: '' }; lastTxTitle = ''; applyMeta();
+    meta = { title: '', titleEn: '', deity: '', deityEn: '' };
+    metaTxState.titleEn.last = ''; metaTxState.deityEn.last = '';
+    applyMeta();
     if (firebaseUrl && apiKey) {
       fetch(`${firebaseUrl}/rows.json`, { method: 'DELETE' }).catch(() => {});
       fetch(`${firebaseUrl}/meta.json`, { method: 'DELETE' }).catch(() => {});
@@ -1574,7 +1609,7 @@
 <body>
 <p class="doc-title">${escHtml((meta.title || '').trim() || '法會即時翻譯 · Tao Seminar')}</p>
 ${(meta.titleEn || '').trim() ? `<p class="doc-title-en">${escHtml(meta.titleEn.trim())}</p>` : ''}
-<p class="doc-sub">${escHtml([(meta.deity || '').trim(), dateStr].filter(Boolean).join('　·　'))}</p>
+<p class="doc-sub">${escHtml([[(meta.deity || '').trim(), (meta.deityEn || '').trim()].filter(Boolean).join(' · '), dateStr].filter(Boolean).join('　·　'))}</p>
 ${body}
 </body>
 </html>`;
@@ -1607,8 +1642,9 @@ ${body}
           if ('title' in data)   meta.title   = data.title || '';
           if ('titleEn' in data) meta.titleEn = data.titleEn || '';
           if ('deity' in data)   meta.deity   = data.deity || '';
+          if ('deityEn' in data) meta.deityEn = data.deityEn || '';
         } else if (data === null) {
-          meta.title = ''; meta.titleEn = ''; meta.deity = '';
+          meta.title = ''; meta.titleEn = ''; meta.deity = ''; meta.deityEn = '';
         }
         applyMeta();
       } catch (_) {}
@@ -2019,8 +2055,20 @@ ${body}
     }).catch(() => {});
   }
 
-  // ── Document meta: 冠頂 (title + EN) + 仙佛 (speaker), shared via Firebase /meta ──
-  const META_IDS = { 'meta-title': 'title', 'meta-title-en': 'titleEn', 'meta-deity': 'deity' };
+  // ── Document meta: 冠頂 (title +EN) + 仙佛 (deity +EN), shared via Firebase /meta ──
+  const META_IDS = {
+    'meta-title': 'title', 'meta-title-en': 'titleEn',
+    'meta-deity': 'deity', 'meta-deity-en': 'deityEn'
+  };
+  // Chinese source key → { English target key, its input id }
+  const META_TX = {
+    title: { dst: 'titleEn', input: 'meta-title-en' },
+    deity: { dst: 'deityEn', input: 'meta-deity-en' }
+  };
+  const metaTxState = {
+    titleEn: { last: '', abort: null, timer: null },
+    deityEn: { last: '', abort: null, timer: null }
+  };
 
   // Wire inputs so IME composition never writes intermediate (注音) text
   function initMetaInputs() {
@@ -2037,23 +2085,29 @@ ${body}
     updateMetaVisibility();
     clearTimeout(metaWriteTimer);
     metaWriteTimer = setTimeout(writeMetaToFirebase, 400);
-    // Editing the Chinese 冠頂 → auto-translate to English (debounced)
-    if (id === 'meta-title') {
-      clearTimeout(titleTxTimer);
-      titleTxTimer = setTimeout(translateTitleToEnglish, 900);
+    // Editing a Chinese field (冠頂 / 仙佛) → auto-translate it to English (debounced)
+    const srcKey = META_IDS[id];
+    if (META_TX[srcKey]) {
+      const st = metaTxState[META_TX[srcKey].dst];
+      clearTimeout(st.timer);
+      st.timer = setTimeout(() => autoTranslateMeta(srcKey), 900);
     }
   }
   function readMetaInputs() {
-    meta.title   = document.getElementById('meta-title').value;
-    meta.titleEn = document.getElementById('meta-title-en').value;
-    meta.deity   = document.getElementById('meta-deity').value;
+    Object.entries(META_IDS).forEach(([id, key]) => {
+      const el = document.getElementById(id);
+      if (el) meta[key] = el.value;
+    });
   }
   function writeMetaToFirebase() {
     if (!firebaseUrl) return;
     fetch(`${firebaseUrl}/meta.json`, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ title: meta.title || '', titleEn: meta.titleEn || '', deity: meta.deity || '' })
+      body: JSON.stringify({
+        title:  meta.title  || '', titleEn: meta.titleEn || '',
+        deity:  meta.deity  || '', deityEn: meta.deityEn || ''
+      })
     }).catch(() => {});
   }
   function applyMeta() {
@@ -2063,10 +2117,15 @@ ${body}
       if (el && document.activeElement !== el && !el._composing) el.value = meta[key] || '';
     });
     updateMetaVisibility();
-    // If a title exists but its English is missing, auto-fill it once the editor is in Edit mode
-    if (currentMode === 'edit' && (meta.title || '').trim() && !(meta.titleEn || '').trim() && apiKey) {
-      clearTimeout(titleTxTimer);
-      titleTxTimer = setTimeout(translateTitleToEnglish, 300);
+    // When the editor is in Edit mode, auto-fill any missing English (title / speaker)
+    if (currentMode === 'edit' && apiKey) {
+      Object.entries(META_TX).forEach(([srcKey, cfg]) => {
+        if ((meta[srcKey] || '').trim() && !(meta[cfg.dst] || '').trim()) {
+          const st = metaTxState[cfg.dst];
+          clearTimeout(st.timer);
+          st.timer = setTimeout(() => autoTranslateMeta(srcKey), 300);
+        }
+      });
     }
   }
   function updateMetaVisibility() {
@@ -2082,23 +2141,25 @@ ${body}
     const bar = document.getElementById('meta-bar');
     if (bar) bar.classList.toggle('meta-empty', !anyShown);
   }
-  // Translate the 冠頂 to English via the active provider, sync + display
-  async function translateTitleToEnglish() {
-    const zh = (meta.title || '').trim();
+  // Translate a Chinese meta field (冠頂 / 仙佛) to English via the active provider
+  async function autoTranslateMeta(srcKey) {
+    const cfg = META_TX[srcKey]; if (!cfg) return;
+    const st = metaTxState[cfg.dst];
+    const zh = (meta[srcKey] || '').trim();
     if (!zh || !apiKey) return;
-    if (zh === lastTxTitle) return;      // already translated this exact title
-    lastTxTitle = zh;
-    if (titleTxAbort) titleTxAbort.abort();
-    titleTxAbort = new AbortController();
+    if (zh === st.last) return;          // already translated this exact text
+    st.last = zh;
+    if (st.abort) st.abort.abort();
+    st.abort = new AbortController();
     try {
-      await streamEnglishOnly(zh, titleTxAbort.signal, () => {}, finalText => {
-        meta.titleEn = (finalText || '').trim();
-        const te = document.getElementById('meta-title-en');
-        if (te && document.activeElement !== te) te.value = meta.titleEn;
+      await streamEnglishOnly(zh, st.abort.signal, () => {}, finalText => {
+        meta[cfg.dst] = (finalText || '').trim();
+        const el = document.getElementById(cfg.input);
+        if (el && document.activeElement !== el) el.value = meta[cfg.dst];
         updateMetaVisibility();
         writeMetaToFirebase();
       });
-    } catch (e) { lastTxTitle = ''; }     // allow retry on failure
+    } catch (e) { st.last = ''; }        // allow retry on failure
   }
 
   document.getElementById('settings-overlay').addEventListener('click', e => {
