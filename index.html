@@ -674,13 +674,13 @@
     /* Edit mode shows inputs; the read-only display spans are hidden */
     .meta-display { display: none; }
 
-    /* Dark browse stage: chapter title pinned to the TOP-LEFT (中英文), over the stars.
+    /* Dark browse stage: chapter title pinned BOTTOM-LEFT, English primary, 中文小字.
        Rendered from text spans (they wrap); the inputs are hidden here. */
     body.browse-mode .meta-bar {
-      position: fixed; top: 20px; left: 28px; z-index: 6;
-      display: flex; flex-direction: column; align-items: flex-start; gap: 0;
-      max-width: 40vw; padding: 0; margin: 0; background: transparent; border: none;
-      pointer-events: none; text-shadow: 0 1px 10px rgba(0,0,0,0.75);
+      position: fixed; left: 30px; bottom: 56px; z-index: 6;
+      display: flex; flex-direction: column; align-items: flex-start; gap: 1px;
+      max-width: 46vw; padding: 0; margin: 0; background: transparent; border: none;
+      pointer-events: none; text-shadow: 0 1px 10px rgba(0,0,0,0.78);
     }
     /* let the field wrappers dissolve so the spans stack directly */
     body.browse-mode .meta-field { display: contents; }
@@ -688,21 +688,22 @@
     body.browse-mode .meta-field input { display: none; }
     body.browse-mode .meta-display { display: block; text-align: left; }
     body.browse-mode .meta-display:empty { display: none; }
-    body.browse-mode #disp-title {
-      color: #ffffff; font-weight: 700; font-family: var(--cjk);
-      font-size: calc(var(--font-en) * 0.92); line-height: 1.2;
-    }
+    /* English primary (large), Chinese small — order: EN title, 中 title, EN speaker, 中 speaker */
     body.browse-mode #disp-title-en {
-      color: rgba(255,255,255,0.9); font-weight: 600; font-family: var(--sans);
-      font-size: calc(var(--font-en) * 0.64); line-height: 1.25;
+      order: 1; color: #ffffff; font-weight: 700; font-family: var(--sans);
+      font-size: calc(var(--font-en) * 1.0); line-height: 1.2;
     }
-    body.browse-mode #disp-deity {
-      color: #E6AE48; letter-spacing: 0.5px; font-family: var(--cjk);
-      font-size: calc(var(--font-en) * 0.6); margin-top: 7px; line-height: 1.2;
+    body.browse-mode #disp-title {
+      order: 2; color: rgba(255,255,255,0.72); font-weight: 500; font-family: var(--cjk);
+      font-size: calc(var(--font-en) * 0.55); line-height: 1.3; letter-spacing: 0.5px;
     }
     body.browse-mode #disp-deity-en {
-      color: rgba(230,174,72,0.9); letter-spacing: 0.3px; font-family: var(--sans);
-      font-size: calc(var(--font-en) * 0.54); line-height: 1.25;
+      order: 3; color: #E6AE48; font-weight: 600; font-family: var(--sans);
+      font-size: calc(var(--font-en) * 0.6); line-height: 1.3; margin-top: 8px;
+    }
+    body.browse-mode #disp-deity {
+      order: 4; color: rgba(230,174,72,0.82); font-family: var(--cjk);
+      font-size: calc(var(--font-en) * 0.48); line-height: 1.3; letter-spacing: 0.5px;
     }
     /* Hide the whole bar on the stage only when everything is empty */
     body.browse-mode .meta-bar.meta-empty { display: none; }
