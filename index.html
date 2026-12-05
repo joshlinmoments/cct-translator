@@ -602,6 +602,10 @@
       font-family: var(--sans); font-weight: 600; line-height: 1.32;
       font-size: calc(var(--font-en) * 2.6);
     }
+    /* "B" button on a row = highlight: turn that line's English copper-yellow on the stage */
+    body.browse-mode .tr-row[data-bold="1"] .cell-english .cell-text {
+      color: #E6AE48; font-weight: 700;
+    }
     /* Classical original — small, dimmed, under the English */
     body.browse-mode .cell-source .cell-text,
     body.browse-mode .cell-source .source-text {
