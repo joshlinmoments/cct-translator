@@ -2063,6 +2063,11 @@ ${body}
       if (el && document.activeElement !== el && !el._composing) el.value = meta[key] || '';
     });
     updateMetaVisibility();
+    // If a title exists but its English is missing, auto-fill it once the editor is in Edit mode
+    if (currentMode === 'edit' && (meta.title || '').trim() && !(meta.titleEn || '').trim() && apiKey) {
+      clearTimeout(titleTxTimer);
+      titleTxTimer = setTimeout(translateTitleToEnglish, 300);
+    }
   }
   function updateMetaVisibility() {
     let anyShown = false;
