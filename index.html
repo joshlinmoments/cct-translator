@@ -671,49 +671,52 @@
     .meta-field input::placeholder { color: var(--text-3); font-size: 13px; font-family: var(--sans); }
     .title-field input { font-weight: 600; }
 
-    /* Dark browse stage: compact two-column header — 中文 left, English right */
+    /* Edit mode shows inputs; the read-only display spans are hidden */
+    .meta-display { display: none; }
+
+    /* Dark browse stage: compact two-column header — 中文 left, English right.
+       Rendered from text spans (they wrap); the inputs are hidden here. */
     body.browse-mode .meta-bar {
-      display: grid; grid-template-columns: max-content max-content;
-      grid-auto-rows: auto; justify-content: center; align-items: baseline;
-      column-gap: 0; row-gap: 3px; flex-wrap: nowrap;
+      display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr);
+      max-width: 860px; margin: 0 auto; column-gap: 0; row-gap: 4px;
+      align-items: baseline;
       background: transparent; border-bottom: none; padding: 16px 5vw 8px;
     }
     body.browse-mode .title-field   { grid-column: 1; grid-row: 1; }
     body.browse-mode .titleen-field { grid-column: 2; grid-row: 1; }
     body.browse-mode .deity-field   { grid-column: 1; grid-row: 2; }
     body.browse-mode .deityen-field { grid-column: 2; grid-row: 2; }
-    body.browse-mode .meta-field { width: auto; min-width: 0; }
-    body.browse-mode .meta-field label { display: none; }
-    body.browse-mode .meta-field input {
-      border: none; background: transparent; padding: 1px 0; width: auto;
+    body.browse-mode .meta-field { min-width: 0; }
+    body.browse-mode .meta-field label,
+    body.browse-mode .meta-field input { display: none; }
+    body.browse-mode .meta-display { display: block; }
+    body.browse-mode .meta-display:empty { display: none; }
+    /* left column = Chinese, right-aligned to the centre divider */
+    body.browse-mode #disp-title, body.browse-mode #disp-deity {
+      text-align: right; padding-right: 22px;
     }
-    /* left column = Chinese, right-aligned up to the centre divider */
-    body.browse-mode .title-field input,
-    body.browse-mode .deity-field input { text-align: right; padding-right: 22px; }
     /* right column = English, left-aligned, with the divider line */
-    body.browse-mode .titleen-field input,
-    body.browse-mode .deityen-field input {
+    body.browse-mode #disp-title-en, body.browse-mode #disp-deity-en {
       text-align: left; padding-left: 22px;
       border-left: 1px solid rgba(255,255,255,0.16);
     }
-    body.browse-mode .title-field input {
+    body.browse-mode #disp-title {
       color: #ffffff; font-weight: 700; font-family: var(--cjk);
       font-size: calc(var(--font-en) * 0.95); line-height: 1.25;
     }
-    body.browse-mode .titleen-field input {
+    body.browse-mode #disp-title-en {
       color: #ffffff; font-weight: 600; font-family: var(--sans);
       font-size: calc(var(--font-en) * 0.8); line-height: 1.3;
     }
-    body.browse-mode .deity-field input {
+    body.browse-mode #disp-deity {
       color: #E6AE48; letter-spacing: 0.5px; font-family: var(--cjk);
       font-size: calc(var(--font-en) * 0.72);
     }
-    body.browse-mode .deityen-field input {
+    body.browse-mode #disp-deity-en {
       color: #E6AE48; letter-spacing: 0.5px; font-family: var(--sans);
-      font-size: calc(var(--font-en) * 0.66);
+      font-size: calc(var(--font-en) * 0.66); line-height: 1.3;
     }
-    /* Hide the whole bar on the stage only when everything is empty.
-       (Keep empty English cells in place so the two columns stay aligned.) */
+    /* Hide the whole bar on the stage only when everything is empty */
     body.browse-mode .meta-bar.meta-empty { display: none; }
 
     button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
@@ -758,18 +761,22 @@
   <div class="meta-field title-field">
     <label>冠頂 · 主標題</label>
     <input type="text" id="meta-title" maxlength="120" placeholder="本篇主標題（冠頂）…">
+    <span class="meta-display" id="disp-title"></span>
   </div>
   <div class="meta-field titleen-field">
     <label>Title · EN（自動翻譯）</label>
     <input type="text" id="meta-title-en" maxlength="200" placeholder="自動翻譯，可手動修改…">
+    <span class="meta-display" id="disp-title-en"></span>
   </div>
   <div class="meta-field deity-field">
     <label>仙佛 · 誰說的</label>
     <input type="text" id="meta-deity" maxlength="80" placeholder="哪尊仙佛所說…">
+    <span class="meta-display" id="disp-deity"></span>
   </div>
   <div class="meta-field deityen-field">
     <label>Speaker · EN（自動翻譯）</label>
     <input type="text" id="meta-deity-en" maxlength="160" placeholder="自動翻譯，可手動修改…">
+    <span class="meta-display" id="disp-deity-en"></span>
   </div>
 </div>
 
@@ -2133,10 +2140,13 @@ ${body}
     Object.entries(META_IDS).forEach(([id, key]) => {
       const el = document.getElementById(id);
       if (!el) return;
-      const empty = !((meta[key] || '').trim());
+      const val = (meta[key] || '');
+      // Mirror into the read-only display span used on the Browse stage
+      const disp = document.getElementById(id.replace('meta-', 'disp-'));
+      if (disp) disp.textContent = val.trim();
       const field = el.closest('.meta-field');
-      if (field) field.classList.toggle('field-empty', empty);
-      if (!empty) anyShown = true;
+      if (field) field.classList.toggle('field-empty', !val.trim());
+      if (val.trim()) anyShown = true;
     });
     const bar = document.getElementById('meta-bar');
     if (bar) bar.classList.toggle('meta-empty', !anyShown);
