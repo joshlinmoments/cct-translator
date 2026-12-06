@@ -789,8 +789,8 @@
       background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.10); transition: all 0.15s;
     }
     .st-card:hover { background: rgba(230,174,72,0.14); border-color: rgba(230,174,72,0.5); transform: translateY(-1px); }
-    .st-card .c-zh { color: #fff; font-family: var(--cjk); font-size: 16px; font-weight: 700; }
-    .st-card .c-en { color: rgba(255,255,255,0.6); font-size: 11px; margin-top: 2px; }
+    .st-card .c-en { color: #fff; font-size: 16px; font-weight: 700; letter-spacing: -0.2px; line-height: 1.2; }
+    .st-card .c-zh { color: rgba(255,255,255,0.58); font-family: var(--cjk); font-size: 12px; margin-top: 3px; }
 
     .st-detail-name { margin-bottom: 16px; }
     .st-detail-name .d-zh { color: #fff; font-family: var(--cjk); font-size: 26px; font-weight: 800; }
@@ -1980,7 +1980,7 @@
         lastCat = d.cat;
       }
       html += `<div class="st-card" onclick="storiesShowDetail(${i})">
-        <div class="c-zh">${escHtml(d.zh)}</div><div class="c-en">${escHtml(d.en)}</div></div>`;
+        <div class="c-en">${escHtml(d.en)}</div><div class="c-zh">${escHtml(d.zh)}</div></div>`;
       const next = DEITIES[i + 1];
       if (!next || next.cat !== d.cat) html += `</div>`;
     });
