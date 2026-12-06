@@ -807,9 +807,16 @@
       border: 1px solid rgba(255,255,255,0.14); box-shadow: 0 8px 30px rgba(0,0,0,0.45);
     }
     .st-hero img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .st-detail-name { margin-bottom: 16px; }
+    .st-detail-name { margin-bottom: 12px; }
     .st-detail-name .d-zh { color: #fff; font-family: var(--cjk); font-size: 26px; font-weight: 800; }
     .st-detail-name .d-en { color: #E6AE48; font-size: 15px; font-weight: 600; margin-top: 2px; }
+    .st-detail-meta { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+    .st-chip {
+      background: rgba(230,174,72,0.12); border: 1px solid rgba(230,174,72,0.28);
+      border-radius: 10px; padding: 5px 11px; display: flex; flex-direction: column; line-height: 1.3;
+    }
+    .st-chip .ch-zh { font-family: var(--cjk); font-size: 13px; color: #F0C877; font-weight: 600; }
+    .st-chip .ch-en { font-size: 10.5px; color: rgba(255,255,255,0.5); margin-top: 1px; letter-spacing: 0.2px; }
     .st-story-zh { color: rgba(255,255,255,0.92); font-family: var(--cjk); font-size: 16px; line-height: 1.9; margin-bottom: 4px; }
     .st-story-en { color: rgba(255,255,255,0.72); font-size: 14.5px; line-height: 1.7; margin-top: 16px; padding-top: 16px; border-top: 1px solid rgba(255,255,255,0.1); }
 
@@ -1875,104 +1882,128 @@
   const DEITIES = [
     { cat: '諸佛菩薩 · Buddhas & Bodhisattvas',
       zh: '彌勒佛', en: 'Maitreya Buddha',
-      sZh: '彌勒佛笑口常開、大肚能容，一首偈語流傳千古：「大肚能容，容天下難容之事；開口便笑，笑世間可笑之人。」祂以無盡的包容與歡喜，教人放下計較。在白陽期，彌勒佛主掌普度收圓的大事。',
-      sEn: 'Maitreya is the ever-smiling, big-bellied Buddha. A famous verse says: "A belly big enough to hold all that is hard to bear; a smile ready to laugh at the follies of the world." Through boundless tolerance and joy he teaches us to let go of resentment. In the current White-Yang era he presides over the great work of universal salvation.' },
+      era: '五代十國（布袋和尚化現）', eraEn: 'Five Dynasties (as the Cloth-Bag Monk)', land: '中國（佛教源自印度）', landEn: 'China (origin: India)',
+      sZh: '彌勒是釋迦牟尼佛親口授記的「未來佛」，將於未來龍華三會、普度眾生。相傳五代時，祂化身為一位胖和尚，常背著一只布袋在街市行走，人稱「布袋和尚」。祂見人就笑，受人欺辱也不惱；有人問祂修行的祕訣，祂便放下布袋、呵呵大笑，什麼也不說就走——意思是「放得下，便自在」。圓寂前，祂留下一首偈子，眾人才恍然大悟原來是彌勒化身。祂以「大肚能容，容天下難容之事；開口便笑，笑世間可笑之人」教人放下計較。白陽期，彌勒佛掌天盤，主持三曹普度收圓的大事。',
+      sEn: 'Maitreya is the “Future Buddha,” foretold by Shakyamuni himself to descend one day and save all beings. In China’s Five Dynasties era he is said to have appeared as a plump, wandering monk who carried a cloth sack everywhere—“the Cloth-Bag Monk.” He laughed at everyone and never angered even when insulted; asked the secret of cultivation, he would simply set his sack down, roar with laughter, and walk on—meaning “put it down, and you are free.” Only the verse he left at his passing revealed him as Maitreya. His words—“a belly big enough to bear all that is hard to bear; a smile ready for the follies of the world”—teach us to drop resentment. In the White-Yang era he presides over the great work of universal salvation.' },
     { cat: '諸佛菩薩 · Buddhas & Bodhisattvas',
       zh: '濟公活佛', en: 'Ji Gong',
-      sZh: '濟公破帽破扇、瘋瘋癲癲，愛喝酒吃肉，看似不守戒律，卻處處濟困扶危、懲惡護善。「酒肉穿腸過，佛祖心中留」——外表顛狂，心中慈悲清淨。道場尊為師尊應化。',
-      sEn: 'Ji Gong wore a tattered hat and fan and acted like a madman, even drinking wine and eating meat—seemingly breaking every rule—yet everywhere he rescued the poor and punished the wicked. "Wine and meat pass through the gut; the Buddha stays in the heart." Wild outside, pure and compassionate within, he is revered in the Tao as a manifestation of the Grand Teacher.' },
+      era: '南宋（1148–1209）', eraEn: 'Southern Song (1148–1209)', land: '中國', landEn: 'China',
+      sZh: '濟公俗名李修緣，南宋時生於浙江天台的望族，自幼聰慧卻不喜拘束。父母過世後，他到靈隱寺出家，法名道濟。他破帽破扇、衣衫襤褸，喝酒吃肉、瘋瘋癲癲，被當成不守戒律的「瘋和尚」；寺僧要趕他走，方丈卻說：「佛門之大，豈容不下一個癲僧？」其實祂處處神通濟世——為窮人治病、替百姓伸冤、戲弄為富不仁的惡人，哪裡有苦難，就出現在哪裡。「酒肉穿腸過，佛祖心中留」，外表顛狂，內心卻清淨慈悲。道場尊祂為師尊應化，表法「修行不在形式，而在一顆救世的心」。',
+      sEn: 'Ji Gong, born Li Xiuyuan into a prominent family in Tiantai during the Southern Song, was brilliant but hated constraint. Orphaned young, he became a monk at Lingyin Temple under the name Daoji. In tattered hat and robes, drinking wine and eating meat, acting like a madman, he was branded a rule-breaking “crazy monk”; when others tried to expel him, the abbot said, “Is the gate of the Buddha too small to hold one mad monk?” In truth his powers served the world—healing the poor, righting wrongs, humbling the heartless rich, appearing wherever there was suffering. “Wine and meat pass through the gut; the Buddha stays in the heart.” Wild without, pure and compassionate within, he is revered in the Tao as a manifestation of the Grand Teacher: cultivation lies not in form, but in a heart set on saving the world.' },
     { cat: '諸佛菩薩 · Buddhas & Bodhisattvas',
       zh: '觀音菩薩', en: 'Guan Yin',
-      sZh: '觀音菩薩「尋聲救苦」，眾生有難、一心稱念，便循聲前往救度；千手千眼象徵其無處不在的慈悲。「千處祈求千處應，苦海常作渡人舟」，正是無我利他的典範。',
-      sEn: 'Guan Yin "hears the cries of the world": when beings in distress call sincerely, she comes to their aid. Her thousand hands and eyes symbolise a compassion present everywhere—"a thousand prayers answered in a thousand places, a boat forever ferrying people across the sea of suffering."' },
+      era: '佛教菩薩（信仰遍及東亞）', eraEn: 'Buddhist Bodhisattva', land: '源自印度', landEn: 'Origin: India',
+      sZh: '觀世音菩薩在因地修行時發下大願：「眾生有苦，我若不聞不救，誓不成佛。」因此祂「尋聲救苦」——凡有人落難而一心稱念，便循聲前往救度。相傳祂曾是妙莊王的三女兒妙善公主，為療父王重病而捨身奉獻，又割捨榮華、入山清修，歷盡磨難終證菩薩果位。千手千眼，象徵祂無處不在、無所不應的慈悲；手中淨瓶甘露，遍灑人間煩惱。「千處祈求千處應，苦海常作渡人舟」，正是無我利他、聞聲救苦的最高典範。',
+      sEn: 'In her early cultivation, Guan Yin vowed: “If any being suffers and I do not hear and save them, may I never attain Buddhahood.” So she “hears the cries of the world,” coming to the aid of all who call sincerely in distress. By legend she was Princess Miaoshan, third daughter of a king, who gave of herself to heal her ailing father and renounced royal comfort to cultivate in the mountains, attaining bodhisattvahood through great trial. Her thousand hands and eyes symbolise a mercy present everywhere; the sweet dew in her vase soothes every sorrow. “A thousand prayers answered in a thousand places, a boat forever ferrying people across the sea of suffering”—the supreme model of selfless compassion.' },
 
     { cat: '五教聖人 · Sages of the Five Religions',
       zh: '老子', en: 'Laozi',
-      sZh: '老子是道家始祖，相傳騎青牛出函谷關，守關的尹喜懇求留下教誨，老子遂著《道德經》五千言。他主張「道法自然」「上善若水」——最高的善像水，滋養萬物而不爭。',
-      sEn: 'Laozi, founder of Taoism, is said to have ridden a green ox toward the Hangu Pass; at the gatekeeper Yin Xi\'s plea he left behind the 5,000-character Tao Te Ching. He taught that "the Tao follows nature" and that "the highest good is like water"—nourishing all things yet never contending.' },
+      era: '春秋時期（約西元前6世紀）', eraEn: 'Spring & Autumn period (c. 6th c. BCE)', land: '中國', landEn: 'China',
+      sZh: '老子姓李名耳，春秋時人，曾任周朝掌管典籍的史官，博學而深藏不露。他眼見周室衰微、世道日亂，便辭官西行歸隱。走到函谷關，守關的官員尹喜望見紫氣東來，知道有聖人將至，懇求他留下教誨。老子於是著《道德經》五千言，然後騎著青牛出關，從此不知所終。他主張「道法自然」「無為而治」「上善若水」——最高的善像水，滋養萬物卻不與之爭，甘願停留在眾人所厭惡的低處。這短短五千言，成為道家思想的源頭，影響中華文化兩千餘年。',
+      sEn: 'Laozi, surnamed Li, lived in the Spring and Autumn period and served as the Zhou court’s keeper of archives—deeply learned yet unassuming. Seeing the dynasty decline and the age grow chaotic, he resigned and journeyed west into retirement. At the Hangu Pass the gatekeeper Yin Xi, spotting an auspicious purple haze, knew a sage was coming and begged him for teaching. Laozi then wrote the 5,000-character Tao Te Ching, rode off on a green ox, and was never seen again. He taught that “the Tao follows nature,” rule by “non-action,” and that “the highest good is like water”—nourishing all things without contending, content to dwell in the low places others disdain. His slim book became the fountainhead of Taoism, shaping Chinese culture for over two thousand years.' },
     { cat: '五教聖人 · Sages of the Five Religions',
       zh: '孔子', en: 'Confucius',
-      sZh: '孔子周遊列國、有教無類，弟子三千、賢者七十二。他以「仁」為核心，「己所不欲，勿施於人」成為千古做人的準則。即使困於陳蔡、絕糧七日，仍弦歌不輟，堅守其道。',
-      sEn: 'Confucius travelled among the states and taught anyone willing to learn—three thousand students, seventy-two of them sages. His teaching centres on ren (benevolence): "Do not do to others what you would not want done to yourself." Even stranded without food for seven days between Chen and Cai, he kept playing music and held fast to his Way.' },
+      era: '春秋時期（西元前551–479）', eraEn: 'Spring & Autumn period (551–479 BCE)', land: '中國（魯國）', landEn: 'China (State of Lu)',
+      sZh: '孔子名丘，春秋魯國人，三歲喪父、家道中落，自幼好學，什麼都學、什麼都問。他做過管倉庫、管牛羊的小吏，始終勤勉盡責。為了推行仁政的理想，他帶著弟子周遊列國十四年，卻處處碰壁，甚至在陳、蔡之間被圍困、絕糧七日，弟子餓到站不起來，他仍講學彈琴、弦歌不輟。晚年返回魯國，刪訂《詩》《書》、整理典籍、教化後進，弟子三千、賢者七十二。他以「仁」為核心，一句「己所不欲，勿施於人」成為千古做人的準則，後世尊為「至聖先師」。',
+      sEn: 'Confucius, named Qiu, was born in the state of Lu in the Spring and Autumn period. His father died when he was three and the family fell into poverty, yet from childhood he loved learning and questioned everything. He worked as a lowly keeper of granaries and herds, always diligent. To realise his ideal of benevolent government he travelled among the states with his students for fourteen years, meeting rejection everywhere—once besieged and left without food for seven days between Chen and Cai, his disciples too weak to stand, while he kept teaching and playing music. In old age he returned to Lu, edited the classics, and taught the next generation—three thousand students, seventy-two of them sages. Centred on ren (benevolence), his maxim “Do not do to others what you would not want done to yourself” became a timeless rule of conduct, and later ages honoured him as the “Supreme Sage and Teacher.”' },
     { cat: '五教聖人 · Sages of the Five Religions',
       zh: '耶穌', en: 'Jesus',
-      sZh: '耶穌傳講博愛與寬恕，醫病救人，教人「愛人如己」。面對逼迫，他仍說「要愛你們的仇敵」，並為釘他的人祈求：「父啊，赦免他們。」以無私的愛為世人立下榜樣。',
-      sEn: 'Jesus preached universal love and forgiveness, healing the sick and teaching people to "love your neighbour as yourself." Facing persecution he still said, "Love your enemies," and prayed for those who crucified him: "Father, forgive them." His selfless love stands as an example for all.' },
+      era: '約西元前4年–西元30年', eraEn: 'c. 4 BCE – 30 CE', land: '猶太地（今以色列一帶）', landEn: 'Judea (today’s Israel region)',
+      sZh: '耶穌生於猶太地的伯利恆，在木匠約瑟的家中長大，約三十歲時開始傳道。他走遍各城各鄉，向貧苦、生病、被社會唾棄的人傳講天國的福音：醫治病人、使瞎眼看見、讓犯過的人重新得著盼望，教人「愛人如己」，甚至「愛你的仇敵」。他的言行觸怒了當權者，最終被門徒出賣、被釘在十字架上。臨刑之際，他沒有半句咒罵，反而為釘祂的人祈求：「父啊，赦免他們，因為他們所做的，他們不曉得。」祂以犧牲與寬恕，為世人立下博愛的最高榜樣。',
+      sEn: 'Jesus was born in Bethlehem in Judea and raised in the home of Joseph the carpenter, beginning to preach around the age of thirty. He went through town and countryside bringing the good news of the kingdom to the poor, the sick, and the outcast—healing the ill, giving sight to the blind, restoring hope to those who had sinned, and teaching people to “love your neighbour as yourself” and even to “love your enemies.” His words and deeds angered those in power, and in the end he was betrayed and crucified. At the point of death he did not curse but prayed for those who nailed him: “Father, forgive them, for they know not what they do.” Through sacrifice and forgiveness he set the highest example of selfless love.' },
     { cat: '五教聖人 · Sages of the Five Religions',
       zh: '穆罕默德', en: 'Muhammad',
-      sZh: '穆罕默德是伊斯蘭教的先知，傳揚敬主、行善、濟貧與和平。他教導信眾謙卑、誠信、善待孤苦，強調眾人在真主面前一律平等。其一生以身作則，倡導慈憫與公義。',
-      sEn: 'Muhammad, the Prophet of Islam, called people to revere God and to live with charity, honesty, and peace. He taught humility and faithfulness, care for orphans and the poor, and the equality of all before God. His life modelled mercy and justice.' },
+      era: '約西元570–632年', eraEn: 'c. 570–632 CE', land: '阿拉伯（麥加、麥地那）', landEn: 'Arabia (Mecca & Medina)',
+      sZh: '穆罕默德出生於阿拉伯的麥加，幼年即父母雙亡，由祖父和伯父撫養長大，自小以牧羊、經商為生，因誠實公正而被人尊稱為「值得信賴的人」。當時社會偶像崇拜盛行、弱者飽受欺凌，他常獨自到山洞中靜思。四十歲時，他自述領受真主的啟示，從此傳揚「敬拜獨一的真主、行善濟貧、眾生平等」。面對迫害，他帶領信眾遷往麥地那，以寬容化解仇恨，最終使阿拉伯半島歸於和平。他一生儉樸、以身作則，教人謙卑、誠信、善待孤兒與貧者，倡導慈憫與公義。',
+      sEn: 'Muhammad was born in Mecca in Arabia and orphaned in childhood, raised by his grandfather and uncle. Earning his living as a shepherd and trader, he was so honest and fair that people called him “the Trustworthy.” In an age of idol-worship and oppression of the weak, he often withdrew alone to a mountain cave to reflect. At forty, he said he received revelation from God, and from then on proclaimed worship of the one God, charity to the poor, and the equality of all people. Facing persecution, he led his followers in migration to Medina, dissolving hatred through tolerance and at last bringing peace to Arabia. Living simply and leading by example, he taught humility, honesty, and care for orphans and the poor, calling all to mercy and justice.' },
 
     { cat: '忠義聖賢 · Saints of Loyalty & Righteousness',
       zh: '關公', en: 'Guan Gong',
-      sZh: '關公與劉備、張飛桃園結義，忠義一生。曹操厚待他、封侯賜金，他卻「掛印封金」，一得知劉備下落，便千里走單騎、過五關斬六將，只為重回兄長身邊。義薄雲天，成為忠信的化身。',
-      sEn: 'Guan Gong swore brotherhood with Liu Bei and Zhang Fei in the Peach Garden and stayed loyal all his life. Though Cao Cao showered him with rank and gold, he sealed up the gifts and left; learning where Liu Bei was, he rode a thousand li alone, passing five gates and felling six generals to rejoin his sworn brother. His righteousness made him the very image of loyalty.' },
+      era: '東漢末年（約160–220）', eraEn: 'Late Eastern Han (c. 160–220)', land: '中國', landEn: 'China',
+      sZh: '關羽字雲長，東漢末年人，因打抱不平、殺了橫行鄉里的惡霸而流亡他鄉。後來在涿郡與劉備、張飛一見如故，桃園三結義，誓同生死。一次兵敗，他為了保護劉備的家眷，不得已暫時歸降曹操。曹操愛才，三日一小宴、五日一大宴，上馬贈金、下馬贈銀，封侯賜爵，極盡厚待，想收買他的心。他卻始終不忘舊主，一聽到劉備的下落，便「掛印封金」、留書而去，千里走單騎、過五關斬六將，只為重回兄長身邊。其「忠義」二字義薄雲天，後世尊為「關聖帝君」，成為忠信的化身。',
+      sEn: 'Guan Yu, styled Yunchang, lived at the end of the Eastern Han. After killing a local tyrant to defend the weak, he fled into exile. In Zhuo he met Liu Bei and Zhang Fei as if old friends and swore brotherhood in the Peach Garden, pledging to live and die as one. Once defeated, to protect Liu Bei’s family he was forced to surrender for a time to Cao Cao, who, prizing his talent, feasted him constantly and showered him with gold, silver, rank and title—trying to buy his heart. Yet he never forgot his sworn brother: the moment he learned where Liu Bei was, he sealed up the gifts, left a farewell letter, and rode a thousand li alone, passing five gates and felling six generals to return to his side. His loyalty and righteousness towered to the heavens, and later ages honoured him as “Lord Guan,” the very image of faithfulness.' },
     { cat: '忠義聖賢 · Saints of Loyalty & Righteousness',
       zh: '岳飛', en: 'Yue Fei',
-      sZh: '岳飛是南宋名將，母親在他背上刺下「盡忠報國」四字。他率岳家軍屢敗金兵，敵人嘆「撼山易，撼岳家軍難」。雖遭奸臣秦檜以「莫須有」的罪名陷害而死，忠魂千古不滅。',
-      sEn: 'Yue Fei was a great general of the Southern Song; his mother tattooed "Serve the nation with utter loyalty" on his back. His disciplined army repeatedly defeated the Jin—"easier to move a mountain than the Yue army," the enemy sighed. Though framed and killed by the treacherous minister Qin Hui on baseless charges, his loyal spirit endures through the ages.' },
+      era: '南宋（1103–1142）', eraEn: 'Southern Song (1103–1142)', land: '中國', landEn: 'China',
+      sZh: '岳飛出身南宋的貧農之家，自幼家貧，母親以樹枝在沙地上教他識字。他天生神力，苦練武藝與兵法，立志報效國家。當時金兵南侵、山河破碎，母親在他背上刺下「盡忠報國」四字，送他從軍。他治軍極嚴，「凍死不拆屋，餓死不擄掠」，所率「岳家軍」紀律嚴明、屢敗金兵，敵人嘆道：「撼山易，撼岳家軍難！」正當他揮師北上、直搗黃龍之際，昏君奸臣秦檜連下十二道金牌召他班師，最終以「莫須有」的罪名，將他冤殺於風波亭，年僅三十九。其精忠報國的忠魂，千古不滅。',
+      sEn: 'Yue Fei was born into a poor farming family in the Southern Song; too poor for paper, his mother taught him to write with a twig in the sand. Gifted with great strength, he trained hard in martial arts and strategy, vowing to serve his country. As the Jin invaded and the realm was torn apart, his mother tattooed on his back “Serve the nation with utter loyalty” and sent him to war. He governed his troops with iron discipline—“freeze to death rather than tear down a house, starve rather than loot”—and his “Yue Family Army” repeatedly crushed the Jin, who sighed, “Easier to move a mountain than the Yue army!” Just as he drove north toward total victory, the treacherous minister Qin Hui recalled him with twelve urgent gold tablets and had him executed on fabricated charges at the age of thirty-nine. His loyal spirit endures through the ages.' },
 
     { cat: '八仙 · The Eight Immortals',
       zh: '鐵拐李', en: 'Li Tieguai',
-      sZh: '鐵拐李修道有成，一次元神出竅遊天，囑徒弟看守肉身七日而返；不料徒弟誤以為他已死而火化。元神歸來無處可依，只好附上一具跛腳乞丐的屍身，從此拄鐵拐、形貌醜陋，道行卻高深，提醒世人勿以貌取人。',
-      sEn: 'Li Tieguai\'s spirit once left his body to roam the heavens, with his disciple told to guard the body for seven days. Thinking him dead, the disciple cremated it; returning, his spirit had to enter the corpse of a lame beggar. Thereafter he leaned on an iron crutch—ugly in form but deep in attainment—a reminder never to judge by appearances.' },
+      era: '道教傳說（年代不詳）', eraEn: 'Taoist legend (date unknown)', land: '中國', landEn: 'China',
+      sZh: '鐵拐李相傳本是個相貌堂堂、修道有成的隱士。有一回，他要元神出竅上天赴仙會，臨行前囑咐徒弟看守他的肉身七日，若七日不歸，才可火化。不料到了第六日，徒弟因母親病危須奔喪，誤以為師父已死，便提早把肉身火化了。元神歸來，無處可依，情急之下只好附上路旁一具剛死去的跛腳乞丐屍身——從此蓬頭垢面、拄著一根鐵拐，形貌醜陋。他本想再換個身軀，師尊太上老君卻點化他：「道行不在皮囊。」他因而醒悟，也提醒世人莫以貌取人，真修行在於內在的道。',
+      sEn: 'Li Tieguai, by legend, was once a handsome hermit of deep attainment. One day, to attend an assembly of immortals, he sent his spirit out of his body, telling his disciple to guard the body for seven days and cremate it only if he had not returned. But on the sixth day the disciple, called away by his mother’s grave illness and believing his master dead, burned the body early. Returning, the homeless spirit had in desperation to enter the fresh corpse of a lame beggar by the road—and so became wild-haired, grimy, and ugly, leaning on an iron crutch. When he wished to change bodies again, his teacher Laozi enlightened him: “Attainment does not lie in the flesh.” He awoke to this truth, and reminds us never to judge by appearances—for true cultivation is the Tao within.' },
     { cat: '八仙 · The Eight Immortals',
       zh: '漢鍾離', en: 'Zhongli Quan',
-      sZh: '漢鍾離原為漢代大將，兵敗入山，遇仙得授長生之道，手搖芭蕉扇，能扇活死人、點石成金。他是八仙中的長者，後來以「黃粱一夢」點化呂洞賓，傳下度化的因緣。',
-      sEn: 'Zhongli Quan was once a Han-dynasty general; after a defeat he withdrew to the mountains, met an immortal, and received the way to eternal life. With his palm-leaf fan he could revive the dead and turn stone to gold. The elder among the Eight Immortals, he later awakened Lü Dongbin through the famous "dream of millet."' },
+      era: '漢代（傳說）', eraEn: 'Han dynasty (legendary)', land: '中國', landEn: 'China',
+      sZh: '漢鍾離相傳是漢代的一員大將，威風赫赫。一次他率軍出征，中了敵人的埋伏，全軍潰敗，他單騎逃入深山，走投無路。正徬徨無助時，遇見一位老者指點，又得仙人傳授長生與點金之術，從此看破了功名利祿，潛心修道而成仙。他體態豐腴、袒胸露腹，手搖一柄芭蕉扇，能扇活死人、點石成金。他是八仙中的長者，日後又以「黃粱一夢」點化呂洞賓，廣傳度化後學的因緣，是接引眾生的重要仙真。',
+      sEn: 'Zhongli Quan is said to have been a mighty general of the Han. Leading his army into battle, he fell into an ambush; his whole force collapsed and he fled alone into the deep mountains with nowhere to turn. In his despair he met an old man who guided him, and received from immortals the arts of long life and turning stone to gold. Seeing through fame and gain, he devoted himself to the Tao and became an immortal. Stout and bare-bellied, he carried a palm-leaf fan that could revive the dead and turn stone to gold. The elder among the Eight Immortals, he later awakened Lü Dongbin through the famous “dream of millet,” spreading far the work of guiding later seekers onto the Way.' },
     { cat: '八仙 · The Eight Immortals',
       zh: '呂洞賓', en: 'Lü Dongbin',
-      sZh: '呂洞賓赴京趕考，途中在客棧遇漢鍾離，炊黃粱飯時小睡，夢中歷盡榮華富貴、宦海浮沉數十年，醒來黃粱猶未煮熟——方悟人生如夢。於是棄功名而求道，背負寶劍，幽默機智地濟世度人。',
-      sEn: 'On his way to the imperial exams, Lü Dongbin met Zhongli Quan at an inn and dozed off while millet cooked. In the dream he lived decades of wealth, glory, and ruin—then woke before the millet was even done, realising life is but a dream. He gave up ambition for the Tao, carried a sword, and awakened others with wit and compassion.' },
+      era: '唐代（傳說）', eraEn: 'Tang dynasty (legendary)', land: '中國', landEn: 'China',
+      sZh: '呂洞賓出身官宦之家，飽讀詩書，一心想考取功名、光耀門楣，卻屢試不第。一次赴京趕考，他在客棧遇見道人漢鍾離。鍾離為他煮著黃粱飯，他倚枕小睡，夢中竟中了狀元、娶妻生子、官至宰相、享盡榮華；後來又因罪被貶、家破人亡，落魄潦倒。一驚而醒，鍋裡的黃粱都還沒煮熟！他這才大悟：人生數十年的榮辱，不過是一場短夢。於是拋下功名，拜鍾離為師，背負寶劍、雲遊四方，以幽默機智濟世度人，是八仙中最廣為人知的一位。',
+      sEn: 'Lü Dongbin came from an official family, steeped in books, set on passing the exams and bringing honour to his house—yet he failed again and again. On his way to the capital he met the Taoist Zhongli Quan at an inn. As Zhongli cooked a pot of millet, Lü dozed on his pillow and dreamed he topped the exams, married, raised children, rose to chief minister, and enjoyed every glory—then was disgraced, ruined, and left destitute. He woke with a start—and the millet was not even cooked! He understood at last that decades of glory and shame are but a brief dream. Casting off ambition, he took Zhongli as his master, and with a sword on his back wandered the world, saving and awakening people with wit and warmth—the best-known of the Eight Immortals.' },
     { cat: '八仙 · The Eight Immortals',
       zh: '張果老', en: 'Zhang Guolao',
-      sZh: '張果老是位高壽的隱士，常倒騎白驢，日行千里，歇息時能將驢摺疊如紙收入巾箱。倒騎驢寓意「回頭是岸」，提醒世人凡事回頭省思。',
-      sEn: 'Zhang Guolao was a long-lived hermit who rode his white donkey backward, covering a thousand li a day and folding the donkey like paper into a box when resting. Riding backward hints that "to turn around is to reach the shore"—a call to look back and reflect.' },
+      era: '唐代（玄宗時）', eraEn: 'Tang dynasty (reign of Xuanzong)', land: '中國', landEn: 'China',
+      sZh: '張果老是唐代一位高壽的隱士，實有其人，隱居山中，自稱已活了幾百歲。唐玄宗仰慕他的名聲，屢次派人徵召，他卻裝死推辭，不慕榮華富貴。最奇的是，他常倒騎著一頭白驢，日行千里，歇息時能把驢像紙一樣摺疊收進巾箱，要用時含水一噴，又變回活驢。他為什麼倒騎驢？是在提醒世人：一味向前奔忙、追名逐利，不如時時「回頭」反省——「回頭是岸」，懂得省思，才不致越走越迷。',
+      sEn: 'Zhang Guolao was a long-lived hermit of the Tang—a real figure who lived in the mountains and claimed to be centuries old. Emperor Xuanzong, admiring his fame, summoned him again and again, but Zhang feigned death to decline, caring nothing for glory. Strangest of all, he rode his white donkey backward, covering a thousand li a day; at rest he would fold the donkey like paper into a box, then spray it with water to bring it back to life. Why ride backward? To remind us: better than rushing ever forward after fame and gain is to “turn around” often and reflect—“to turn back is to reach the shore”—for only the reflective do not lose their way.' },
     { cat: '八仙 · The Eight Immortals',
       zh: '何仙姑', en: 'He Xiangu',
-      sZh: '何仙姑是八仙中唯一的女仙，少時夢神人教食雲母粉而身輕不老，又得仙桃，從此不食人間煙火。她手持荷花，清淨脫俗，象徵女子一樣能修行證道。',
-      sEn: 'He Xiangu, the only woman among the Eight Immortals, dreamed as a girl that a spirit taught her to eat mica powder, making her light and ageless; she also received a magic peach. Holding a lotus, pure and unworldly, she shows that women too can cultivate and attain the Tao.' },
+      era: '唐代（傳說）', eraEn: 'Tang dynasty (legendary)', land: '中國（廣州增城）', landEn: 'China (Zengcheng)',
+      sZh: '何仙姑是八仙中唯一的女仙，相傳是唐代廣州增城的一位民女。她十四、五歲時，夢見神人教她吃雲母粉，說能輕身不死；她依法修行，漸漸身輕如燕、不再感到飢餓，又在山中得到一枚仙桃，從此不食人間煙火，還能預知禍福。鄉里的人有疑難，都來向她請教。她手持一朵荷花，清淨脫俗，出淤泥而不染，證明女子一樣能潛心修行、超凡入聖，是女性修道者的榜樣。',
+      sEn: 'He Xiangu, the only woman among the Eight Immortals, is said to have been a village girl of Zengcheng near Guangzhou in the Tang. At fourteen or fifteen she dreamed that a spirit taught her to eat powdered mica, which would make her light and deathless; following this, she grew light as a swallow and ceased to hunger, and in the mountains received a magic peach, after which she ate no earthly food and could foretell fortune and misfortune. Villagers came to her with their troubles. Holding a lotus—pure and unstained though it rises from the mud—she proves that a woman too can cultivate wholeheartedly and transcend the ordinary, a model for women on the Way.' },
     { cat: '八仙 · The Eight Immortals',
       zh: '藍采和', en: 'Lan Caihe',
-      sZh: '藍采和行歌於市，衣衫襤褸，夏穿棉襖、冬臥冰雪，手提花籃，常邊走邊唱勸世歌，把討來的錢財散給窮人。某日在酒樓乘雲而去，只留下一隻鞋，灑脫不羈，象徵看破名利。',
-      sEn: 'Lan Caihe wandered the markets singing, dressed in rags—padded in summer, lying in snow in winter—carrying a flower basket and giving away to the poor whatever coins he received. One day he rose on a cloud from a tavern, leaving a single shoe behind: free and unbound, a symbol of seeing through fame and wealth.' },
+      era: '唐代（傳說）', eraEn: 'Tang dynasty (legendary)', land: '中國', landEn: 'China',
+      sZh: '藍采和是個行為奇特的遊方歌者。他衣衫襤褸，卻偏偏夏天穿著厚棉襖、冬天躺臥在冰雪中也不覺得冷；一腳穿鞋、一腳赤足，手提一只花籃，終日在市井間邊走邊唱自編的勸世歌，唱盡人生的無常，勸人及時行善。別人施捨的錢，他用長繩串著拖在地上，散落了也不在意，全都分給路邊的窮人和酒家。某日，他正在酒樓飲酒，忽聞空中傳來仙樂，便乘著一朵祥雲冉冉升天，只留下一隻鞋在人間——灑脫不羈，象徵看破名利、無牽無掛。',
+      sEn: 'Lan Caihe was a wandering singer of strange ways. Dressed in rags, he wore a thick padded coat in summer yet lay in ice and snow in winter without cold; one foot shod, one bare, he carried a flower basket and roamed the markets all day singing his own songs of life’s impermanence, urging people to do good while they could. The coins people gave him he strung on a long cord and dragged along the ground, caring nothing when they scattered—giving them all to the poor and to tavern-keepers. One day, drinking in a wine-shop, he heard heavenly music in the air and rose on an auspicious cloud into the sky, leaving behind a single shoe—free and unbound, a symbol of seeing through fame and wealth and letting all attachments go.' },
     { cat: '八仙 · The Eight Immortals',
       zh: '韓湘子', en: 'Han Xiangzi',
-      sZh: '韓湘子是文豪韓愈的姪孫，擅吹洞簫，簫聲能引百花瞬間綻放。他屢勸叔父韓愈修道，韓愈不信；後來韓愈遭貶、風雪阻於藍關，韓湘子現身相助，叔父方信仙道非虛。',
-      sEn: 'Han Xiangzi, grand-nephew of the great writer Han Yu, played the flute so beautifully that flowers bloomed at once. He often urged his uncle to seek the Tao, but Han Yu scoffed—until, exiled and stranded by snow at Lan Pass, he was rescued by Han Xiangzi and finally believed the immortal Way was real.' },
+      era: '唐代（約9世紀）', eraEn: 'Tang dynasty (c. 9th c.)', land: '中國', landEn: 'China',
+      sZh: '韓湘子是唐代大文豪韓愈的姪孫，自幼不愛讀書求官，獨好道術，後來遇呂洞賓點化而得道。他擅吹洞簫，簫聲清越，能令百花在頃刻間綻放。他屢次勸叔父韓愈棄官修道，韓愈身為儒臣，斥為無稽之談。某年，韓愈因上書勸諫皇帝迎奉佛骨而觸怒龍顏，被貶往潮州；行至藍關，大雪封山、進退無路，淒苦萬分。正在此時，韓湘子忽然現身，為他掃雪開道、安頓食宿，韓愈這才驚覺姪孫所言非虛，仙道確實存在，當下寫出「雲橫秦嶺家何在，雪擁藍關馬不前」的千古名句。',
+      sEn: 'Han Xiangzi was the grand-nephew of the great Tang writer Han Yu. From boyhood he cared nothing for study or office, loving only the arts of the Tao, and later attained the Way under Lü Dongbin’s guidance. He played the flute so exquisitely that flowers bloomed in an instant. Again and again he urged his uncle to give up office and cultivate, but Han Yu, a Confucian official, dismissed it as nonsense. One year Han Yu angered the emperor by opposing the imperial worship of a Buddha-relic and was exiled to Chaozhou; reaching Lan Pass, he was trapped by heavy snow, unable to go on, in bitter despair. Just then Han Xiangzi appeared, cleared the snow, and saw to his food and lodging—and Han Yu realised at last that his nephew had spoken truly and the immortal Way was real, composing on the spot the famous lines about the snow-blocked pass where his horse would not advance.' },
     { cat: '八仙 · The Eight Immortals',
       zh: '曹國舅', en: 'Cao Guojiu',
-      sZh: '曹國舅本是皇親國戚，因不滿弟弟仗勢作惡，恥於富貴，遂散盡家財、入山修道。他手持玉板，象徵放下權勢地位、返璞歸真。',
-      sEn: 'Cao Guojiu, a royal in-law, was ashamed of his family\'s power after his brother abused it to do evil; he gave away his wealth and entered the mountains to cultivate. Holding a jade tablet, he symbolises letting go of rank and status to return to one\'s true nature.' },
+      era: '北宋（傳說）', eraEn: 'Northern Song (legendary)', land: '中國', landEn: 'China',
+      sZh: '曹國舅是北宋的皇親國戚，太后的弟弟，身分尊貴、錦衣玉食。然而他的弟弟仗著皇家權勢，橫行霸道、欺壓百姓，甚至害人性命。曹國舅深以為恥，常說：「積金玉以遺子孫，不如積陰德。」他不願沾這份不義的富貴，便散盡家財、周濟貧困，脫下官服、入山修道。後來遇見鍾離權與呂洞賓，二仙問他「道在何處」，他一手指天、一手指心，二仙知他根器已熟，便收為弟子，終而名列八仙。他手持玉板（朝笏），象徵放下權勢地位、返璞歸真。',
+      sEn: 'Cao Guojiu was a royal in-law of the Northern Song, younger brother of the empress dowager—noble in rank, clothed in silk, dining on delicacies. But his own younger brother abused the family’s imperial power, tyrannising the people and even taking lives. Deeply ashamed, Cao often said, “Better to store up hidden virtue than gold and jade for one’s heirs.” Unwilling to share in such ill-gotten wealth, he gave away his fortune to the poor, shed his official robes, and entered the mountains to cultivate. Meeting Zhongli Quan and Lü Dongbin, who asked him “where is the Tao,” he pointed with one hand to Heaven and with the other to his own heart; knowing his nature was ripe, they took him as a disciple, and he joined the Eight Immortals. Holding a jade court-tablet, he symbolises letting go of rank and power to return to one’s true nature.' },
 
     { cat: '七真（北七真）· The Seven Perfected',
       zh: '馬鈺', en: 'Ma Yu',
-      sZh: '馬鈺原是富家子弟，與妻孫不二一同拜王重陽為師。他散盡家財、割捨恩愛而全心修道，為全真七子之首，道號丹陽子，以清靜無為、恬淡寡欲著稱。',
-      sEn: 'Ma Yu came from a wealthy family and, with his wife Sun Bu\'er, became disciples of Wang Chongyang. Giving away his fortune and releasing worldly attachments, he devoted himself fully to the Tao. Foremost of the Seven Perfected, he was known for stillness, simplicity, and few desires.' },
+      era: '金代（1123–1184）', eraEn: 'Jin dynasty (1123–1184)', land: '中國（山東寧海）', landEn: 'China (Ninghai)',
+      sZh: '馬鈺是金代山東寧海的首富，家財萬貫，與妻子孫不二過著優渥的生活。全真祖師王重陽自陝西東來傳道，住進了他家的庵中，百般點化。王重陽把自己關在小屋裡「鎖庵」百日，馬鈺日日送食、聽道，終於被感動，與妻子雙雙散盡家財、拋捨恩愛，一同拜王重陽為師。他是全真七子之首，道號丹陽子，修行以「清靜無為、恬淡寡欲」為宗——把一顆向外攀求的心收回來，守住內在的清明，是全真清修的典範。',
+      sEn: 'Ma Yu was the richest man of Ninghai in Shandong under the Jin, with his wife Sun Bu’er living in great comfort. When the Quanzhen patriarch Wang Chongyang came east from Shaanxi to spread the Tao and lodged in a hermitage on Ma’s estate, he patiently worked to awaken him—sealing himself in a small hut for a hundred days while Ma brought food daily and listened to his teaching. Moved at last, Ma and his wife gave away their whole fortune, released their worldly ties, and together became Wang’s disciples. Foremost of the Seven Perfected, known as Danyang, he took “stillness, non-action, and few desires” as his path—drawing the grasping mind back from the world to guard an inner clarity, a model of Quanzhen cultivation.' },
     { cat: '七真（北七真）· The Seven Perfected',
       zh: '譚處端', en: 'Tan Chuduan',
-      sZh: '譚處端原患風痹之疾，遇王重陽同床而眠，一夜汗出病癒，從此堅信而入道。道號長真子，為人剛正，以修心煉性為要。',
-      sEn: 'Tan Chuduan suffered from paralysis until, sleeping beside Wang Chongyang, he sweated through one night and was healed—and from then on firmly embraced the Tao. Known as Changzhen, upright in character, he stressed refining the heart and the inner nature.' },
+      era: '金代（1123–1185）', eraEn: 'Jin dynasty (1123–1185)', land: '中國（寧海）', landEn: 'China (Ninghai)',
+      sZh: '譚處端是寧海人，原本患有嚴重的風痹之症，半身麻痺、行動不便，久治不癒。他聽聞王重陽道法高深，便登門求見。王重陽讓他同床而眠，一夜之間，他遍體出汗，積年的頑疾竟不藥而癒！他深信這是道的神妙，從此死心塌地拜師修行。道號長真子，為人剛正不阿，修行著重「修心煉性」——先把心性磨正，外在的病與障自然消解，印證了身心一體、由內而外的修煉道理。',
+      sEn: 'Tan Chuduan of Ninghai suffered from severe paralysis, half his body numb and crippled, beyond the help of long treatment. Hearing of Wang Chongyang’s profound mastery, he came to seek him out. Wang had him sleep beside him, and in a single night Tan sweated through his whole body and his chronic illness vanished without medicine. Convinced of the Tao’s wonder, he gave himself wholly to his master. Known as Changzhen, upright and unbending, he centred his practice on “refining the heart and the inner nature”—straighten the mind first, and outer ills and obstacles dissolve of themselves—bearing witness that body and mind are one, cultivated from within outward.' },
     { cat: '七真（北七真）· The Seven Perfected',
       zh: '劉處玄', en: 'Liu Chuxuan',
-      sZh: '劉處玄事母至孝，母歿後拜王重陽為師，苦修於洛陽。道號長生子，主張「無為」與「有為」並行，講道著述，廣傳全真教法。',
-      sEn: 'Liu Chuxuan was deeply filial; after his mother\'s death he became Wang Chongyang\'s disciple and cultivated austerely in Luoyang. Known as Changsheng, he taught the balance of non-action and action, spreading the Quanzhen teachings widely through his writings.' },
+      era: '金代（1147–1203）', eraEn: 'Jin dynasty (1147–1203)', land: '中國（山東東萊）', landEn: 'China (Donglai)',
+      sZh: '劉處玄是山東東萊人，自幼喪父，事母至孝，家境清寒卻甘之如飴。他早有出塵之志，相傳牆上曾出現神異的詩句，令他若有所悟。母親過世後，他前往崑嵛山拜王重陽為師，隨師四處傳道，後來獨自在洛陽的墓地與破窯中苦修多年，不畏清苦。道號長生子，他主張「無為」與「有為」並行——既要內修清靜的本性，也要積極講道、著書利人，廣傳全真教法，門徒眾多。',
+      sEn: 'Liu Chuxuan of Donglai in Shandong lost his father young and served his mother with deep devotion, content though poor. Early drawn to the unworldly, he was stirred by mysterious verses said to have appeared on a wall. After his mother died he went to seek Wang Chongyang as his master, travelled with him spreading the Tao, and later cultivated austerely for years in a graveyard and a ruined kiln near Luoyang, unafraid of hardship. Known as Changsheng, he taught that “non-action” and “action” go together—both refining the still inner nature within and teaching and writing actively for others’ benefit—spreading the Quanzhen teaching widely and gathering many disciples.' },
     { cat: '七真（北七真）· The Seven Perfected',
       zh: '丘處機', en: 'Qiu Chuji',
-      sZh: '丘處機是全真七子中影響最大者，道號長春子。年逾七旬，應成吉思汗之召，不辭萬里西行面見，勸其「敬天愛民、少殺止欲」，以一言止殺，救蒼生無數。',
-      sEn: 'Qiu Chuji was the most influential of the Seven Perfected, known as Changchun. Past seventy, he answered Genghis Khan\'s summons and travelled thousands of li west to meet him, urging him to "revere Heaven, love the people, and curb killing and desire"—sparing countless lives with his counsel.' },
+      era: '金元之際（1148–1227）', eraEn: 'Jin–Yuan era (1148–1227)', land: '中國', landEn: 'China',
+      sZh: '丘處機是全真七子中影響最深遠的一位。他年少時父母雙亡，嚐盡人間艱苦，十九歲便入山修道，拜王重陽為師。他在陝西磻溪、龍門苦修十三年，乞食度日、潛心磨煉，道號長春子。當他年已七十餘，蒙古成吉思汗慕名相召，他不辭萬里、歷時兩年多西行，一路到大雪山面見。成吉思汗問他長生之術，他答以「衛生之道，重在內固精神」，更趁機勸其「敬天愛民、清心寡欲、戒殺止戰」。這一番話，使無數生靈免於屠戮，世稱「一言止殺」。',
+      sEn: 'Qiu Chuji was the most far-reaching in influence of the Seven Perfected. Orphaned young and well acquainted with hardship, he entered the mountains at nineteen to cultivate under Wang Chongyang. For thirteen years he practised austerely at Panxi and Longmen in Shaanxi, begging for food and honing himself, and was known as Changchun. Past seventy, summoned by Genghis Khan, he travelled thousands of li west over more than two years to meet him by the great snow mountains. Asked for the secret of long life, he answered that “the way of health lies above all in guarding the spirit within,” and seized the moment to urge the Khan to “revere Heaven and love the people, calm the mind and curb desire, and stop the killing and the wars.” That single counsel spared countless lives—remembered as “hallting slaughter with a word.”' },
     { cat: '七真（北七真）· The Seven Perfected',
       zh: '王處一', en: 'Wang Chuyi',
-      sZh: '王處一道號玉陽子，苦修於山洞之中，曾單足獨立於巉岩之上九年，人稱「鐵腳仙」。以堅忍的苦行磨煉身心，顯見修道貴在恆毅。',
-      sEn: 'Wang Chuyi, known as Yuyang, cultivated in a mountain cave and once stood on one foot upon a jagged cliff for nine years, earning the name "Iron-Foot Immortal." His relentless austerity showed that perseverance is the heart of cultivation.' },
+      era: '金代（1142–1217）', eraEn: 'Jin dynasty (1142–1217)', land: '中國（寧海）', landEn: 'China (Ninghai)',
+      sZh: '王處一是寧海人，年少時遇王重陽而拜師入道。他的修行以苦行堅忍著稱：曾長年隱居在山洞之中，更曾單足獨立於嶙峋的巉岩之上，不分寒暑、風雨不避，一站就是九年，雙足磨得血肉模糊，世人因而稱他「鐵腳仙」。金章宗屢次召他入宮問道，他雖應召前往，卻不貪戀宮廷的富貴。道號玉陽子，他以自身證明：修道最難的不是一時的勇猛，而是數十年如一日的恆心與毅力。',
+      sEn: 'Wang Chuyi of Ninghai met Wang Chongyang in youth and became his disciple. His cultivation was famed for austere endurance: he lived long years hidden in a mountain cave and once stood on a single foot upon jagged rocks—through heat and cold, wind and rain—for nine years, his feet worn to raw flesh, earning him the name “Iron-Foot Immortal.” Though the Jin emperor repeatedly summoned him to court to ask about the Tao, he answered the call yet clung not to palace comforts. Known as Yuyang, he proved by his own life that the hardest thing in cultivation is not a burst of courage but the perseverance of decades lived as a single day.' },
     { cat: '七真（北七真）· The Seven Perfected',
       zh: '郝大通', en: 'Hao Datong',
-      sZh: '郝大通原精於卜筮易理，遇王重陽點化而悟道。道號廣寧子，曾在橋下靜坐六年，風雨不動，人稱「不語先生」，以靜定與易學傳世。',
-      sEn: 'Hao Datong was a master of divination and the Yijing before Wang Chongyang awakened him. Known as Guangning, he once sat in meditation beneath a bridge for six years, unmoved by wind or rain—called the "Speechless Master"—passing on stillness and the study of the Yijing.' },
+      era: '金代（1140–1213）', eraEn: 'Jin dynasty (1140–1213)', land: '中國（寧海）', landEn: 'China (Ninghai)',
+      sZh: '郝大通是寧海人，原本精通卜筮與《易經》之理，在市集上為人占卦為生，頗有名氣。一日，王重陽來到他的卦攤前，故意坐在他背後，又把他的卦具推倒。他起初很不高興，王重陽只淡淡說了一句：「你只知道替別人算命，怎麼不算算自己的性命？」一語驚醒了他，於是棄卦從道。道號廣寧子，他曾在河橋之下靜坐六年，任人往來喧鬧、風吹雨打也不言不動，人稱「不語先生」，最終將靜定的工夫與易學會通，自成一家。',
+      sEn: 'Hao Datong of Ninghai was a master of divination and the Yijing who made his living telling fortunes in the marketplace, with no small fame. One day Wang Chongyang came to his stall, deliberately sat behind him, and knocked over his divining tools. Hao was displeased, but Wang said mildly, “You know how to reckon others’ fates—why not reckon your own life?” The words woke him, and he gave up divination for the Tao. Known as Guangning, he once sat in meditation beneath a river bridge for six years, silent and unmoving amid the passing crowds and the beating wind and rain—called the “Speechless Master”—at last uniting the discipline of stillness with the study of the Yijing into a school of his own.' },
     { cat: '七真（北七真）· The Seven Perfected',
       zh: '孫不二', en: 'Sun Bu\'er',
-      sZh: '孫不二是馬鈺之妻，也是全真七子中唯一的女真人。為專心修道，她以熱油毀容、佯裝瘋癲以避世俗紛擾，苦修於洛陽，終成一代女丹宗師，道號清靜散人。',
-      sEn: 'Sun Bu\'er, wife of Ma Yu, was the only woman among the Seven Perfected. To cultivate without distraction she disfigured her own face with hot oil and feigned madness to escape worldly entanglements, practising austerely in Luoyang. She became a great master of women\'s inner alchemy, known as Qingjing Sanren, "the Serene One."' },
+      era: '金代（1119–1182）', eraEn: 'Jin dynasty (1119–1182)', land: '中國（寧海）', landEn: 'China (Ninghai)',
+      sZh: '孫不二是馬鈺之妻，也是全真七子中唯一的女真人。她與丈夫同受王重陽點化，發心修道，卻因為容貌姣好，外出清修時常招來輕薄騷擾、難以安心。為了斷絕這些紛擾、堅定自己的道心，她竟以熱油潑面自毀容貌，又佯裝瘋癲，從此再無人來打擾。她獨自前往洛陽，在簡陋的山洞中苦修七年，終於證道成真。道號清靜散人，她是女丹（女性內丹修煉）的一代宗師，為後世的女修行者開闢了一條道路。',
+      sEn: 'Sun Bu’er, wife of Ma Yu, was the only woman among the Seven Perfected. She and her husband were both awakened by Wang Chongyang and resolved to cultivate, but being beautiful, she met with harassment whenever she practised abroad and could find no peace. To cut off these distractions and steady her resolve, she scalded her own face with hot oil and feigned madness, so that none troubled her again. Alone she went to Luoyang and cultivated austerely for seven years in a humble cave, at last attaining the Tao. Known as Qingjing Sanren, “the Serene One,” she became a founding master of women’s inner alchemy, opening a path for women cultivators of later ages.' },
   ];
 
   // Portrait filename per deity (warm-illustration set). Muhammad intentionally has no image.
@@ -2029,9 +2060,13 @@
     const body = document.getElementById('stories-body');
     const img = deityImg(d);
     const hero = img ? `<div class="st-hero"><img src="${img}" alt="${escHtml(d.en)}"></div>` : '';
+    const meta = (d.era || d.land) ? `<div class="st-detail-meta">${
+        d.era ? `<div class="st-chip"><span class="ch-zh">${escHtml(d.era)}</span><span class="ch-en">${escHtml(d.eraEn||'')}</span></div>` : ''}${
+        d.land ? `<div class="st-chip"><span class="ch-zh">${escHtml(d.land)}</span><span class="ch-en">${escHtml(d.landEn||'')}</span></div>` : ''}</div>` : '';
     body.innerHTML = `
       ${hero}
       <div class="st-detail-name"><div class="d-zh">${escHtml(d.zh)}</div><div class="d-en">${escHtml(d.en)}</div></div>
+      ${meta}
       <div class="st-story-zh">${escHtml(d.sZh)}</div>
       <div class="st-story-en">${escHtml(d.sEn)}</div>`;
     body.scrollTop = 0;
