@@ -748,6 +748,55 @@
     }
     body.browse-mode .fab:hover { background: rgba(255,255,255,0.16); color: #fff; }
     body.browse-mode .fab.active { background: #f5f2ec; color: #141416; border-color: #f5f2ec; }
+    /* Stories FAB only on the Browse stage */
+    .fab-stories { display: none; }
+    body.browse-mode .fab-stories { display: grid; }
+
+    /* 仙佛小故事 modal */
+    .stories-overlay {
+      display: none; position: fixed; inset: 0; z-index: 210;
+      background: rgba(8,8,12,0.66); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+      align-items: center; justify-content: center; padding: 24px;
+    }
+    .stories-overlay.open { display: flex; }
+    .stories-panel {
+      width: 760px; max-width: 95vw; max-height: 86vh; display: flex; flex-direction: column;
+      background: #15151a; border: 1px solid rgba(255,255,255,0.12); border-radius: 20px;
+      overflow: hidden; box-shadow: 0 20px 70px rgba(0,0,0,0.6); font-family: var(--sans);
+    }
+    .stories-head { display: flex; align-items: center; gap: 12px; padding: 16px 20px; border-bottom: 1px solid rgba(255,255,255,0.08); }
+    .stories-head .sh-icon {
+      width: 34px; height: 34px; border-radius: 10px; background: #f5f2ec; color: #141416;
+      display: grid; place-items: center; font-family: Georgia, "Songti TC", serif; font-size: 19px; flex-shrink: 0;
+    }
+    .sh-title { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+    .sh-title .sh-zh { color: #fff; font-family: var(--cjk); font-size: 16px; font-weight: 800; }
+    .sh-title .sh-en { color: #E6AE48; font-size: 12px; font-weight: 600; letter-spacing: 0.4px; }
+    .stories-head .sh-spacer { flex: 1; }
+    .stories-head .sh-close, .stories-head .sh-back {
+      width: 34px; height: 34px; border-radius: 50%; flex-shrink: 0;
+      border: 1px solid rgba(255,255,255,0.18); background: rgba(255,255,255,0.06); color: #fff;
+      cursor: pointer; display: grid; place-items: center; font-size: 20px; line-height: 1;
+    }
+    .stories-head .sh-close:hover, .stories-head .sh-back:hover { background: rgba(255,255,255,0.16); }
+    .stories-body { overflow-y: auto; padding: 16px 22px 26px; }
+
+    .st-group-label { color: rgba(255,255,255,0.45); font-size: 11px; font-weight: 700; letter-spacing: 1px; margin: 20px 2px 10px; }
+    .st-group-label:first-child { margin-top: 4px; }
+    .st-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+    .st-card {
+      text-align: left; cursor: pointer; padding: 11px 14px; border-radius: 12px;
+      background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.10); transition: all 0.15s;
+    }
+    .st-card:hover { background: rgba(230,174,72,0.14); border-color: rgba(230,174,72,0.5); transform: translateY(-1px); }
+    .st-card .c-zh { color: #fff; font-family: var(--cjk); font-size: 16px; font-weight: 700; }
+    .st-card .c-en { color: rgba(255,255,255,0.6); font-size: 11px; margin-top: 2px; }
+
+    .st-detail-name { margin-bottom: 16px; }
+    .st-detail-name .d-zh { color: #fff; font-family: var(--cjk); font-size: 26px; font-weight: 800; }
+    .st-detail-name .d-en { color: #E6AE48; font-size: 15px; font-weight: 600; margin-top: 2px; }
+    .st-story-zh { color: rgba(255,255,255,0.92); font-family: var(--cjk); font-size: 16px; line-height: 1.9; margin-bottom: 4px; }
+    .st-story-en { color: rgba(255,255,255,0.72); font-size: 14.5px; line-height: 1.7; margin-top: 16px; padding-top: 16px; border-top: 1px solid rgba(255,255,255,0.1); }
 
     button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
       outline: 2px solid var(--accent-w); outline-offset: 2px;
@@ -868,12 +917,33 @@
 
 <!-- Floating control: pencil = Edit/Browse toggle (gear now lives in the status bar) -->
 <div class="fab-group">
+  <!-- 仙佛小故事 (Browse only) -->
+  <button class="fab fab-stories" id="fab-stories" onclick="openStories()" aria-label="仙佛小故事" title="仙佛小故事 · Tales of the Immortals">
+    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+  </button>
   <button class="fab" id="fab-mode" onclick="toggleMode()" aria-label="Edit / Browse" title="編輯 / 檢視">
     <!-- Browse mode: pencil → go to Edit -->
     <svg class="icon-edit" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/></svg>
     <!-- Edit mode: monitor/screen → go to Browse (view) -->
     <svg class="icon-view" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
   </button>
+</div>
+
+<!-- 仙佛小故事 Modal -->
+<div class="stories-overlay" id="stories-overlay" onclick="if(event.target===this)closeStories()">
+  <div class="stories-panel">
+    <div class="stories-head">
+      <button class="sh-back" id="stories-back" onclick="storiesShowList()" title="返回" style="display:none">‹</button>
+      <div class="sh-icon">文</div>
+      <div class="sh-title">
+        <span class="sh-zh" id="stories-h-zh">仙佛小故事</span>
+        <span class="sh-en" id="stories-h-en">Tales of the Immortals</span>
+      </div>
+      <div class="sh-spacer"></div>
+      <button class="sh-close" onclick="closeStories()" title="關閉">×</button>
+    </div>
+    <div class="stories-body" id="stories-body"></div>
+  </div>
 </div>
 
 <!-- Settings Modal -->
@@ -1784,6 +1854,150 @@
     const el = document.getElementById('browse-empty');
     if (!el) return;
     el.classList.toggle('show', currentMode === 'browse' && rows.length === 0);
+  }
+
+  // ── 仙佛小故事 · Tales of the Immortals ──
+  const DEITIES = [
+    { cat: '諸佛菩薩 · Buddhas & Bodhisattvas',
+      zh: '彌勒佛', en: 'Maitreya Buddha',
+      sZh: '彌勒佛笑口常開、大肚能容，一首偈語流傳千古：「大肚能容，容天下難容之事；開口便笑，笑世間可笑之人。」祂以無盡的包容與歡喜，教人放下計較。在白陽期，彌勒佛主掌普度收圓的大事。',
+      sEn: 'Maitreya is the ever-smiling, big-bellied Buddha. A famous verse says: "A belly big enough to hold all that is hard to bear; a smile ready to laugh at the follies of the world." Through boundless tolerance and joy he teaches us to let go of resentment. In the current White-Yang era he presides over the great work of universal salvation.' },
+    { cat: '諸佛菩薩 · Buddhas & Bodhisattvas',
+      zh: '濟公活佛', en: 'Ji Gong, the Living Buddha',
+      sZh: '濟公破帽破扇、瘋瘋癲癲，愛喝酒吃肉，看似不守戒律，卻處處濟困扶危、懲惡護善。「酒肉穿腸過，佛祖心中留」——外表顛狂，心中慈悲清淨。道場尊為師尊應化。',
+      sEn: 'Ji Gong wore a tattered hat and fan and acted like a madman, even drinking wine and eating meat—seemingly breaking every rule—yet everywhere he rescued the poor and punished the wicked. "Wine and meat pass through the gut; the Buddha stays in the heart." Wild outside, pure and compassionate within, he is revered in the Tao as a manifestation of the Grand Teacher.' },
+    { cat: '諸佛菩薩 · Buddhas & Bodhisattvas',
+      zh: '觀音菩薩', en: 'Guan Yin (Avalokiteśvara)',
+      sZh: '觀音菩薩「尋聲救苦」，眾生有難、一心稱念，便循聲前往救度；千手千眼象徵其無處不在的慈悲。「千處祈求千處應，苦海常作渡人舟」，正是無我利他的典範。',
+      sEn: 'Guan Yin "hears the cries of the world": when beings in distress call sincerely, she comes to their aid. Her thousand hands and eyes symbolise a compassion present everywhere—"a thousand prayers answered in a thousand places, a boat forever ferrying people across the sea of suffering."' },
+
+    { cat: '五教聖人 · Sages of the Five Religions',
+      zh: '老子', en: 'Laozi',
+      sZh: '老子是道家始祖，相傳騎青牛出函谷關，守關的尹喜懇求留下教誨，老子遂著《道德經》五千言。他主張「道法自然」「上善若水」——最高的善像水，滋養萬物而不爭。',
+      sEn: 'Laozi, founder of Taoism, is said to have ridden a green ox toward the Hangu Pass; at the gatekeeper Yin Xi\'s plea he left behind the 5,000-character Tao Te Ching. He taught that "the Tao follows nature" and that "the highest good is like water"—nourishing all things yet never contending.' },
+    { cat: '五教聖人 · Sages of the Five Religions',
+      zh: '孔子', en: 'Confucius',
+      sZh: '孔子周遊列國、有教無類，弟子三千、賢者七十二。他以「仁」為核心，「己所不欲，勿施於人」成為千古做人的準則。即使困於陳蔡、絕糧七日，仍弦歌不輟，堅守其道。',
+      sEn: 'Confucius travelled among the states and taught anyone willing to learn—three thousand students, seventy-two of them sages. His teaching centres on ren (benevolence): "Do not do to others what you would not want done to yourself." Even stranded without food for seven days between Chen and Cai, he kept playing music and held fast to his Way.' },
+    { cat: '五教聖人 · Sages of the Five Religions',
+      zh: '耶穌', en: 'Jesus',
+      sZh: '耶穌傳講博愛與寬恕，醫病救人，教人「愛人如己」。面對逼迫，他仍說「要愛你們的仇敵」，並為釘他的人祈求：「父啊，赦免他們。」以無私的愛為世人立下榜樣。',
+      sEn: 'Jesus preached universal love and forgiveness, healing the sick and teaching people to "love your neighbour as yourself." Facing persecution he still said, "Love your enemies," and prayed for those who crucified him: "Father, forgive them." His selfless love stands as an example for all.' },
+    { cat: '五教聖人 · Sages of the Five Religions',
+      zh: '穆罕默德', en: 'Muhammad',
+      sZh: '穆罕默德是伊斯蘭教的先知，傳揚敬主、行善、濟貧與和平。他教導信眾謙卑、誠信、善待孤苦，強調眾人在真主面前一律平等。其一生以身作則，倡導慈憫與公義。',
+      sEn: 'Muhammad, the Prophet of Islam, called people to revere God and to live with charity, honesty, and peace. He taught humility and faithfulness, care for orphans and the poor, and the equality of all before God. His life modelled mercy and justice.' },
+
+    { cat: '忠義聖賢 · Saints of Loyalty & Righteousness',
+      zh: '關公', en: 'Guan Gong',
+      sZh: '關公與劉備、張飛桃園結義，忠義一生。曹操厚待他、封侯賜金，他卻「掛印封金」，一得知劉備下落，便千里走單騎、過五關斬六將，只為重回兄長身邊。義薄雲天，成為忠信的化身。',
+      sEn: 'Guan Gong swore brotherhood with Liu Bei and Zhang Fei in the Peach Garden and stayed loyal all his life. Though Cao Cao showered him with rank and gold, he sealed up the gifts and left; learning where Liu Bei was, he rode a thousand li alone, passing five gates and felling six generals to rejoin his sworn brother. His righteousness made him the very image of loyalty.' },
+    { cat: '忠義聖賢 · Saints of Loyalty & Righteousness',
+      zh: '岳飛', en: 'Yue Fei',
+      sZh: '岳飛是南宋名將，母親在他背上刺下「盡忠報國」四字。他率岳家軍屢敗金兵，敵人嘆「撼山易，撼岳家軍難」。雖遭奸臣秦檜以「莫須有」的罪名陷害而死，忠魂千古不滅。',
+      sEn: 'Yue Fei was a great general of the Southern Song; his mother tattooed "Serve the nation with utter loyalty" on his back. His disciplined army repeatedly defeated the Jin—"easier to move a mountain than the Yue army," the enemy sighed. Though framed and killed by the treacherous minister Qin Hui on baseless charges, his loyal spirit endures through the ages.' },
+
+    { cat: '八仙 · The Eight Immortals',
+      zh: '鐵拐李', en: 'Li Tieguai',
+      sZh: '鐵拐李修道有成，一次元神出竅遊天，囑徒弟看守肉身七日而返；不料徒弟誤以為他已死而火化。元神歸來無處可依，只好附上一具跛腳乞丐的屍身，從此拄鐵拐、形貌醜陋，道行卻高深，提醒世人勿以貌取人。',
+      sEn: 'Li Tieguai\'s spirit once left his body to roam the heavens, with his disciple told to guard the body for seven days. Thinking him dead, the disciple cremated it; returning, his spirit had to enter the corpse of a lame beggar. Thereafter he leaned on an iron crutch—ugly in form but deep in attainment—a reminder never to judge by appearances.' },
+    { cat: '八仙 · The Eight Immortals',
+      zh: '漢鍾離', en: 'Zhongli Quan',
+      sZh: '漢鍾離原為漢代大將，兵敗入山，遇仙得授長生之道，手搖芭蕉扇，能扇活死人、點石成金。他是八仙中的長者，後來以「黃粱一夢」點化呂洞賓，傳下度化的因緣。',
+      sEn: 'Zhongli Quan was once a Han-dynasty general; after a defeat he withdrew to the mountains, met an immortal, and received the way to eternal life. With his palm-leaf fan he could revive the dead and turn stone to gold. The elder among the Eight Immortals, he later awakened Lü Dongbin through the famous "dream of millet."' },
+    { cat: '八仙 · The Eight Immortals',
+      zh: '呂洞賓', en: 'Lü Dongbin',
+      sZh: '呂洞賓赴京趕考，途中在客棧遇漢鍾離，炊黃粱飯時小睡，夢中歷盡榮華富貴、宦海浮沉數十年，醒來黃粱猶未煮熟——方悟人生如夢。於是棄功名而求道，背負寶劍，幽默機智地濟世度人。',
+      sEn: 'On his way to the imperial exams, Lü Dongbin met Zhongli Quan at an inn and dozed off while millet cooked. In the dream he lived decades of wealth, glory, and ruin—then woke before the millet was even done, realising life is but a dream. He gave up ambition for the Tao, carried a sword, and awakened others with wit and compassion.' },
+    { cat: '八仙 · The Eight Immortals',
+      zh: '張果老', en: 'Zhang Guolao',
+      sZh: '張果老是位高壽的隱士，常倒騎白驢，日行千里，歇息時能將驢摺疊如紙收入巾箱。倒騎驢寓意「回頭是岸」，提醒世人凡事回頭省思。',
+      sEn: 'Zhang Guolao was a long-lived hermit who rode his white donkey backward, covering a thousand li a day and folding the donkey like paper into a box when resting. Riding backward hints that "to turn around is to reach the shore"—a call to look back and reflect.' },
+    { cat: '八仙 · The Eight Immortals',
+      zh: '何仙姑', en: 'He Xiangu',
+      sZh: '何仙姑是八仙中唯一的女仙，少時夢神人教食雲母粉而身輕不老，又得仙桃，從此不食人間煙火。她手持荷花，清淨脫俗，象徵女子一樣能修行證道。',
+      sEn: 'He Xiangu, the only woman among the Eight Immortals, dreamed as a girl that a spirit taught her to eat mica powder, making her light and ageless; she also received a magic peach. Holding a lotus, pure and unworldly, she shows that women too can cultivate and attain the Tao.' },
+    { cat: '八仙 · The Eight Immortals',
+      zh: '藍采和', en: 'Lan Caihe',
+      sZh: '藍采和行歌於市，衣衫襤褸，夏穿棉襖、冬臥冰雪，手提花籃，常邊走邊唱勸世歌，把討來的錢財散給窮人。某日在酒樓乘雲而去，只留下一隻鞋，灑脫不羈，象徵看破名利。',
+      sEn: 'Lan Caihe wandered the markets singing, dressed in rags—padded in summer, lying in snow in winter—carrying a flower basket and giving away to the poor whatever coins he received. One day he rose on a cloud from a tavern, leaving a single shoe behind: free and unbound, a symbol of seeing through fame and wealth.' },
+    { cat: '八仙 · The Eight Immortals',
+      zh: '韓湘子', en: 'Han Xiangzi',
+      sZh: '韓湘子是文豪韓愈的姪孫，擅吹洞簫，簫聲能引百花瞬間綻放。他屢勸叔父韓愈修道，韓愈不信；後來韓愈遭貶、風雪阻於藍關，韓湘子現身相助，叔父方信仙道非虛。',
+      sEn: 'Han Xiangzi, grand-nephew of the great writer Han Yu, played the flute so beautifully that flowers bloomed at once. He often urged his uncle to seek the Tao, but Han Yu scoffed—until, exiled and stranded by snow at Lan Pass, he was rescued by Han Xiangzi and finally believed the immortal Way was real.' },
+    { cat: '八仙 · The Eight Immortals',
+      zh: '曹國舅', en: 'Cao Guojiu',
+      sZh: '曹國舅本是皇親國戚，因不滿弟弟仗勢作惡，恥於富貴，遂散盡家財、入山修道。他手持玉板，象徵放下權勢地位、返璞歸真。',
+      sEn: 'Cao Guojiu, a royal in-law, was ashamed of his family\'s power after his brother abused it to do evil; he gave away his wealth and entered the mountains to cultivate. Holding a jade tablet, he symbolises letting go of rank and status to return to one\'s true nature.' },
+
+    { cat: '七真（北七真）· The Seven Perfected',
+      zh: '馬鈺', en: 'Ma Yu',
+      sZh: '馬鈺原是富家子弟，與妻孫不二一同拜王重陽為師。他散盡家財、割捨恩愛而全心修道，為全真七子之首，道號丹陽子，以清靜無為、恬淡寡欲著稱。',
+      sEn: 'Ma Yu came from a wealthy family and, with his wife Sun Bu\'er, became disciples of Wang Chongyang. Giving away his fortune and releasing worldly attachments, he devoted himself fully to the Tao. Foremost of the Seven Perfected, he was known for stillness, simplicity, and few desires.' },
+    { cat: '七真（北七真）· The Seven Perfected',
+      zh: '譚處端', en: 'Tan Chuduan',
+      sZh: '譚處端原患風痹之疾，遇王重陽同床而眠，一夜汗出病癒，從此堅信而入道。道號長真子，為人剛正，以修心煉性為要。',
+      sEn: 'Tan Chuduan suffered from paralysis until, sleeping beside Wang Chongyang, he sweated through one night and was healed—and from then on firmly embraced the Tao. Known as Changzhen, upright in character, he stressed refining the heart and the inner nature.' },
+    { cat: '七真（北七真）· The Seven Perfected',
+      zh: '劉處玄', en: 'Liu Chuxuan',
+      sZh: '劉處玄事母至孝，母歿後拜王重陽為師，苦修於洛陽。道號長生子，主張「無為」與「有為」並行，講道著述，廣傳全真教法。',
+      sEn: 'Liu Chuxuan was deeply filial; after his mother\'s death he became Wang Chongyang\'s disciple and cultivated austerely in Luoyang. Known as Changsheng, he taught the balance of non-action and action, spreading the Quanzhen teachings widely through his writings.' },
+    { cat: '七真（北七真）· The Seven Perfected',
+      zh: '丘處機', en: 'Qiu Chuji',
+      sZh: '丘處機是全真七子中影響最大者，道號長春子。年逾七旬，應成吉思汗之召，不辭萬里西行面見，勸其「敬天愛民、少殺止欲」，以一言止殺，救蒼生無數。',
+      sEn: 'Qiu Chuji was the most influential of the Seven Perfected, known as Changchun. Past seventy, he answered Genghis Khan\'s summons and travelled thousands of li west to meet him, urging him to "revere Heaven, love the people, and curb killing and desire"—sparing countless lives with his counsel.' },
+    { cat: '七真（北七真）· The Seven Perfected',
+      zh: '王處一', en: 'Wang Chuyi',
+      sZh: '王處一道號玉陽子，苦修於山洞之中，曾單足獨立於巉岩之上九年，人稱「鐵腳仙」。以堅忍的苦行磨煉身心，顯見修道貴在恆毅。',
+      sEn: 'Wang Chuyi, known as Yuyang, cultivated in a mountain cave and once stood on one foot upon a jagged cliff for nine years, earning the name "Iron-Foot Immortal." His relentless austerity showed that perseverance is the heart of cultivation.' },
+    { cat: '七真（北七真）· The Seven Perfected',
+      zh: '郝大通', en: 'Hao Datong',
+      sZh: '郝大通原精於卜筮易理，遇王重陽點化而悟道。道號廣寧子，曾在橋下靜坐六年，風雨不動，人稱「不語先生」，以靜定與易學傳世。',
+      sEn: 'Hao Datong was a master of divination and the Yijing before Wang Chongyang awakened him. Known as Guangning, he once sat in meditation beneath a bridge for six years, unmoved by wind or rain—called the "Speechless Master"—passing on stillness and the study of the Yijing.' },
+    { cat: '七真（北七真）· The Seven Perfected',
+      zh: '孫不二', en: 'Sun Bu\'er',
+      sZh: '孫不二是馬鈺之妻，也是全真七子中唯一的女真人。為專心修道，她以熱油毀容、佯裝瘋癲以避世俗紛擾，苦修於洛陽，終成一代女丹宗師，道號清靜散人。',
+      sEn: 'Sun Bu\'er, wife of Ma Yu, was the only woman among the Seven Perfected. To cultivate without distraction she disfigured her own face with hot oil and feigned madness to escape worldly entanglements, practising austerely in Luoyang. She became a great master of women\'s inner alchemy, known as Qingjing Sanren, "the Serene One."' },
+  ];
+
+  function openStories() {
+    storiesShowList();
+    document.getElementById('stories-overlay').classList.add('open');
+  }
+  function closeStories() {
+    document.getElementById('stories-overlay').classList.remove('open');
+  }
+  function storiesShowList() {
+    document.getElementById('stories-back').style.display = 'none';
+    document.getElementById('stories-h-zh').textContent = '仙佛小故事';
+    document.getElementById('stories-h-en').textContent = 'Tales of the Immortals';
+    const body = document.getElementById('stories-body');
+    let html = '';
+    let lastCat = null;
+    DEITIES.forEach((d, i) => {
+      if (d.cat !== lastCat) {
+        html += `<div class="st-group-label">${escHtml(d.cat)}</div><div class="st-grid">`;
+        lastCat = d.cat;
+      }
+      html += `<div class="st-card" onclick="storiesShowDetail(${i})">
+        <div class="c-zh">${escHtml(d.zh)}</div><div class="c-en">${escHtml(d.en)}</div></div>`;
+      const next = DEITIES[i + 1];
+      if (!next || next.cat !== d.cat) html += `</div>`;
+    });
+    body.innerHTML = html;
+    body.scrollTop = 0;
+  }
+  function storiesShowDetail(i) {
+    const d = DEITIES[i]; if (!d) return;
+    document.getElementById('stories-back').style.display = 'grid';
+    document.getElementById('stories-h-zh').textContent = '仙佛小故事';
+    document.getElementById('stories-h-en').textContent = 'Tales of the Immortals';
+    const body = document.getElementById('stories-body');
+    body.innerHTML = `
+      <div class="st-detail-name"><div class="d-zh">${escHtml(d.zh)}</div><div class="d-en">${escHtml(d.en)}</div></div>
+      <div class="st-story-zh">${escHtml(d.sZh)}</div>
+      <div class="st-story-en">${escHtml(d.sEn)}</div>`;
+    body.scrollTop = 0;
   }
 
   function appendBrowseRow(row, streaming, stale = false) {
